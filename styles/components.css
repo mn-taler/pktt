@@ -242,6 +242,19 @@ button.section-toggle .list-info {
   background: var(--glass-well);
 }
 
+.day-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 36px;
+}
+
+.day-row .tree-toggle {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+
 button.tree-toggle {
   display: flex;
   align-items: center;
@@ -268,9 +281,38 @@ button.tree-toggle:hover {
   font-weight: 600;
 }
 
+.day-row .tree-label {
+  flex: 0 1 auto;
+}
+
 .tree-count {
   flex-shrink: 0;
   color: var(--text-subtle);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+button.schedule-icon-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--icon);
+}
+
+button.schedule-icon-action:hover {
+  background: var(--surface-hover);
+}
+
+button.schedule-icon-action svg {
+  display: block;
 }
 
 .appointment-list {
@@ -284,11 +326,88 @@ button.tree-toggle:hover {
 
 .appointment-card {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  align-items: flex-start;
   gap: 4px;
-  padding: 8px 10px;
+  padding: 8px 6px 8px 10px;
   border-radius: 10px;
   background: color-mix(in srgb, var(--surface) 70%, transparent);
+}
+
+.appointment-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.appointment-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.appointment-card-editing,
+.appointment-card-confirm,
+.day-card-confirm {
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  gap: 0;
+}
+
+.appointment-editor-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+}
+
+.tree-link-confirm-frame {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.tree-link-confirm-message {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0 12px;
+  min-width: 0;
+  min-height: 44px;
+  color: var(--text);
+  font-size: 16px;
+}
+
+.tree-link-confirm-prefix,
+.tree-link-confirm-suffix {
+  flex-shrink: 0;
+}
+
+.tree-link-confirm-target {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--appointment-time);
+}
+
+.tree-link-confirm-bar {
+  border-top: 1px solid var(--divider);
+}
+
+.day-card-confirm .tree-link-confirm-bar {
+  border-radius: 0 0 14px 14px;
+}
+
+.tree-link-update-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .appointment-time {
@@ -416,6 +535,10 @@ button.tree-link-bar-cancel {
 
 button.tree-link-bar-save {
   color: var(--status-success);
+}
+
+button.tree-link-bar-delete {
+  color: var(--status-delete);
 }
 
 .review-editor {

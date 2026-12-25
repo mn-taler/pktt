@@ -12,7 +12,16 @@ vi.mock('../../src/auth/session.js', () => ({
   getSession: () => null,
 }));
 
-const { initStore, persistStore, saveConfirmedDays, getDays, normalizeStore } = await import('../../src/domain/store.js');
+const {
+  initStore,
+  persistStore,
+  saveConfirmedDays,
+  getDays,
+  normalizeStore,
+  deleteDay,
+  deleteAppointment,
+  updateAppointment,
+} = await import('../../src/domain/store.js');
 
 describe('normalizeStore', () => {
   it('should keep unique days sorted by date', () => {
@@ -52,5 +61,43 @@ describe('saveConfirmedDays', () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ days: [makeDay({ date: '2026-12-26', weekday: 'Samstag' })] }));
     await initStore();
     expect(getDays()[0].date).toBe('2026-12-26');
+  });
+});
+
+describe('schedule mutations', () => {
+  it('should delete a stored day', async () => {
+    persistStore({
+      days: [
+        makeDay({ date: '2026-12-23' }),
+        makeDay({ date: '2026-12-24', weekday: 'Donnerstag' }),
+      ],
+    });
+
+    await deleteDay('2026-12-23');
+    expect(getDays().map((day) => day.date)).toEqual(['2026-12-24']);
+  });
+
+  it('should delete one appointment and keep the day', async () => {
+    persistStore({
+      days: [makeDay({
+        appointments: [
+          makeAppointment({ title: 'Erst' }),
+          makeAppointment({ start: '09:00', end: '10:00', title: 'Zweit' }),
+        ],
+      })],
+    });
+
+    await deleteAppointment('2026-12-23', 0);
+    expect(getDays()[0].appointments.map((appointment) => appointment.title)).toEqual(['Zweit']);
+  });
+
+  it('should update one appointment', async () => {
+    persistStore({
+      days: [makeDay({ appointments: [makeAppointment({ title: 'Alt' })] })],
+    });
+
+    await updateAppointment('2026-12-23', 0, makeAppointment({ title: 'Neu', note: 'Bitte nüchtern' }));
+    expect(getDays()[0].appointments[0].title).toBe('Neu');
+    expect(getDays()[0].appointments[0].note).toBe('Bitte nüchtern');
   });
 });

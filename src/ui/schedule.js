@@ -1,22 +1,212 @@
 import { formatDayLabel } from '../domain/dates.js';
+import { deleteAppointment, deleteDay, getDays, updateAppointment } from '../domain/store.js';
 import { formatTimeRange } from '../domain/times.js';
-import { bindDisclosure, createTreeArrow } from './dom.js';
+import { createDeleteActionBar, createEditorActionBar } from './action-bar.js';
+import { bindDisclosure, createEditIcon, createTrashIcon, createTreeArrow } from './dom.js';
+import { setStatus } from './status.js';
 
 const expandedDays = new Set();
+let editing = null;
+let deletingDay = null;
+let deletingAppointment = null;
+let onScheduleChange = () => {};
 
-function appointmentCard(appointment) {
+function closeEditors() {
+  editing = null;
+  deletingDay = null;
+  deletingAppointment = null;
+}
+
+function createIconButton(labelText, icon, className, onClick) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = className;
+  button.setAttribute('aria-label', labelText);
+  button.appendChild(icon);
+  button.addEventListener('click', (event) => {
+    event.stopPropagation();
+    onClick();
+  });
+  return button;
+}
+
+function field(labelText, input) {
+  const label = document.createElement('label');
+  const caption = document.createElement('span');
+  caption.textContent = labelText;
+  label.appendChild(caption);
+  label.appendChild(input);
+  return label;
+}
+
+function textInput(value, attrs = {}) {
+  const input = document.createElement('input');
+  input.type = attrs.type || 'text';
+  input.value = value || '';
+  if (attrs.placeholder) input.placeholder = attrs.placeholder;
+  return input;
+}
+
+function readAppointment(card) {
+  return {
+    start: card.querySelector('[data-field="start"]').value,
+    end: card.querySelector('[data-field="end"]').value,
+    title: card.querySelector('[data-field="title"]').value,
+    person: card.querySelector('[data-field="person"]').value,
+    room: card.querySelector('[data-field="room"]').value,
+    location: card.querySelector('[data-field="location"]').value,
+    note: card.querySelector('[data-field="note"]').value,
+  };
+}
+
+function createConfirmMessage(label) {
+  const message = document.createElement('p');
+  message.className = 'tree-link-confirm-message';
+
+  const prefix = document.createElement('span');
+  prefix.className = 'tree-link-confirm-prefix';
+  prefix.textContent = 'Löschen\u00a0';
+
+  const target = document.createElement('span');
+  target.className = 'tree-link-confirm-target';
+  target.textContent = label;
+  target.title = label;
+
+  const suffix = document.createElement('span');
+  suffix.className = 'tree-link-confirm-suffix';
+  suffix.textContent = '?';
+
+  message.appendChild(prefix);
+  message.appendChild(target);
+  message.appendChild(suffix);
+  return message;
+}
+
+function createDeleteConfirm(label, onDelete, onCancel, extraClass) {
+  const card = document.createElement('li');
+  card.className = extraClass;
+
+  const frame = document.createElement('div');
+  frame.className = 'tree-link-confirm-frame';
+  frame.appendChild(createConfirmMessage(label));
+  frame.appendChild(createDeleteActionBar(onDelete, onCancel));
+  card.appendChild(frame);
+  return card;
+}
+
+async function persistMutation(mutate, successMessage) {
+  try {
+    await mutate();
+    closeEditors();
+    onScheduleChange();
+    setStatus('schedule', successMessage, 'success');
+  } catch (error) {
+    setStatus('schedule', error.message || 'Speichern fehlgeschlagen', 'error');
+  }
+}
+
+function appointmentEditor(day, appointment, index) {
+  const card = document.createElement('li');
+  card.className = 'appointment-card appointment-card-editing';
+
+  const body = document.createElement('div');
+  body.className = 'appointment-editor-body';
+
+  const grid = document.createElement('div');
+  grid.className = 'review-appointment-fields';
+
+  const start = textInput(appointment.start, { placeholder: '07:20' });
+  start.dataset.field = 'start';
+  const end = textInput(appointment.end, { placeholder: '08:00' });
+  end.dataset.field = 'end';
+  const title = textInput(appointment.title, { placeholder: 'Titel' });
+  title.dataset.field = 'title';
+  const person = textInput(appointment.person, { placeholder: 'Person' });
+  person.dataset.field = 'person';
+  const room = textInput(appointment.room, { placeholder: 'Raum' });
+  room.dataset.field = 'room';
+  const location = textInput(appointment.location, { placeholder: 'Ort' });
+  location.dataset.field = 'location';
+
+  grid.appendChild(field('Beginn', start));
+  grid.appendChild(field('Ende', end));
+  const titleField = field('Titel', title);
+  titleField.classList.add('span-2');
+  grid.appendChild(titleField);
+  grid.appendChild(field('Person', person));
+  grid.appendChild(field('Raum', room));
+  const locationField = field('Ort', location);
+  locationField.classList.add('span-2');
+  grid.appendChild(locationField);
+
+  const note = document.createElement('textarea');
+  note.dataset.field = 'note';
+  note.value = appointment.note || '';
+  note.placeholder = 'Hinweis';
+  const noteField = field('Hinweis', note);
+  noteField.classList.add('review-note-field');
+
+  const save = () => persistMutation(
+    () => updateAppointment(day.date, index, readAppointment(card)),
+    'Eintrag gespeichert',
+  );
+
+  [start, end, title, person, room, location].forEach((input) => {
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        save();
+      }
+    });
+  });
+
+  body.appendChild(grid);
+  body.appendChild(noteField);
+  card.appendChild(body);
+  card.appendChild(createEditorActionBar(save, () => {
+    closeEditors();
+    onScheduleChange();
+  }));
+  requestAnimationFrame(() => title.focus());
+  return card;
+}
+
+function appointmentCard(day, appointment, index) {
+  if (deletingAppointment?.date === day.date && deletingAppointment.index === index) {
+    return createDeleteConfirm(
+      appointment.title || 'Termin',
+      () => persistMutation(
+        () => deleteAppointment(day.date, index),
+        'Eintrag gelöscht',
+      ),
+      () => {
+        deletingAppointment = null;
+        onScheduleChange();
+      },
+      'appointment-card appointment-card-confirm',
+    );
+  }
+
+  if (editing?.date === day.date && editing.index === index) {
+    return appointmentEditor(day, appointment, index);
+  }
+
   const item = document.createElement('li');
   item.className = 'appointment-card';
+
+  const body = document.createElement('div');
+  body.className = 'appointment-card-body';
 
   const time = document.createElement('div');
   time.className = 'appointment-time';
   time.textContent = formatTimeRange(appointment.start, appointment.end);
-  item.appendChild(time);
+  body.appendChild(time);
 
-  const title = document.createElement('div');
-  title.className = 'appointment-title';
-  title.textContent = appointment.title || 'Termin';
-  item.appendChild(title);
+  const title = appointment.title || 'Termin';
+  const titleEl = document.createElement('div');
+  titleEl.className = 'appointment-title';
+  titleEl.textContent = title;
+  body.appendChild(titleEl);
 
   const metaParts = [
     ['person', appointment.person],
@@ -26,8 +216,8 @@ function appointmentCard(appointment) {
   if (metaParts.length > 0) {
     const metaEl = document.createElement('div');
     metaEl.className = 'appointment-meta';
-    metaParts.forEach(([kind, value], index) => {
-      if (index > 0) {
+    metaParts.forEach(([kind, value], metaIndex) => {
+      if (metaIndex > 0) {
         const sep = document.createElement('span');
         sep.className = 'appointment-meta-sep';
         sep.textContent = ' · ';
@@ -38,24 +228,73 @@ function appointmentCard(appointment) {
       part.textContent = String(value).trim();
       metaEl.appendChild(part);
     });
-    item.appendChild(metaEl);
+    body.appendChild(metaEl);
   }
 
   if (appointment.note) {
     const note = document.createElement('div');
     note.className = 'appointment-note';
     note.textContent = appointment.note;
-    item.appendChild(note);
+    body.appendChild(note);
   }
 
+  const actions = document.createElement('div');
+  actions.className = 'appointment-actions';
+  actions.appendChild(createIconButton(`Löschen ${title}`, createTrashIcon(), 'schedule-icon-action schedule-icon-delete', () => {
+    closeEditors();
+    deletingAppointment = { date: day.date, index };
+    expandedDays.add(day.date);
+    onScheduleChange();
+  }));
+  actions.appendChild(createIconButton(`Bearbeiten ${title}`, createEditIcon(), 'schedule-icon-action schedule-icon-edit', () => {
+    closeEditors();
+    editing = { date: day.date, index };
+    expandedDays.add(day.date);
+    onScheduleChange();
+  }));
+
+  item.appendChild(body);
+  item.appendChild(actions);
   return item;
 }
 
+function pruneUiState(days) {
+  const dates = new Set(days.map((day) => day.date));
+  if (deletingDay && !dates.has(deletingDay)) deletingDay = null;
+  if (editing) {
+    const day = days.find((entry) => entry.date === editing.date);
+    if (!day || editing.index < 0 || editing.index >= day.appointments.length) editing = null;
+  }
+  if (deletingAppointment) {
+    const day = days.find((entry) => entry.date === deletingAppointment.date);
+    if (!day || deletingAppointment.index < 0 || deletingAppointment.index >= day.appointments.length) {
+      deletingAppointment = null;
+    }
+  }
+}
+
 export function renderSchedule(listEl, days) {
+  pruneUiState(days);
   listEl.innerHTML = '';
   for (const day of days) {
+    if (deletingDay === day.date) {
+      listEl.appendChild(createDeleteConfirm(
+        formatDayLabel(day),
+        () => persistMutation(() => deleteDay(day.date), 'Tag gelöscht'),
+        () => {
+          deletingDay = null;
+          onScheduleChange();
+        },
+        'day-card day-card-confirm',
+      ));
+      continue;
+    }
+
     const card = document.createElement('li');
     card.className = 'day-card';
+
+    const row = document.createElement('div');
+    row.className = 'day-row';
 
     const toggle = document.createElement('button');
     toggle.type = 'button';
@@ -78,7 +317,9 @@ export function renderSchedule(listEl, days) {
     const panel = document.createElement('ul');
     panel.className = 'appointment-list';
     panel.hidden = !open;
-    day.appointments.forEach((appointment) => panel.appendChild(appointmentCard(appointment)));
+    day.appointments.forEach((appointment, index) => {
+      panel.appendChild(appointmentCard(day, appointment, index));
+    });
 
     toggle.addEventListener('click', () => {
       const nextOpen = panel.hidden;
@@ -88,16 +329,33 @@ export function renderSchedule(listEl, days) {
       else expandedDays.delete(day.date);
     });
 
-    card.appendChild(toggle);
+    row.appendChild(toggle);
+    row.appendChild(createIconButton(
+      `Löschen ${formatDayLabel(day)}`,
+      createTrashIcon(),
+      'schedule-icon-action schedule-icon-delete',
+      () => {
+        closeEditors();
+        deletingDay = day.date;
+        onScheduleChange();
+      },
+    ));
+
+    card.appendChild(row);
     card.appendChild(panel);
     listEl.appendChild(card);
   }
 }
 
-export function initScheduleSection() {
+export function initScheduleSection({ onChange } = {}) {
+  if (onChange) onScheduleChange = onChange;
   const toggle = document.getElementById('schedule-toggle');
   const panel = document.getElementById('schedule-panel');
   if (!toggle || !panel) return;
   if (!toggle.querySelector('.tree-arrow')) toggle.appendChild(createTreeArrow());
   bindDisclosure(toggle, panel);
+}
+
+export function resetScheduleUi() {
+  closeEditors();
 }

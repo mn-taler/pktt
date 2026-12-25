@@ -1,8 +1,9 @@
 import { STORAGE_CORRUPT_KEY, STORAGE_KEY } from '../config.js';
 import { getSession } from '../auth/session.js';
 import { isSupabaseConfigured } from '../data/supabase/config.js';
-import { loadSnapshot, upsertDays } from '../data/supabase/snapshot.js';
+import { deleteRemoteDay, loadSnapshot, upsertDays } from '../data/supabase/snapshot.js';
 import { readStoredValue, removeStoredValue, writeStoredValue } from '../data/storage.js';
+import { normalizeAppointment } from './appointments.js';
 import { extractDaysPayload, mergeDays, normalizeDay, serializeDay, sortDays } from './days.js';
 
 export const STORAGE_QUOTA = 'STORAGE_QUOTA';
@@ -145,4 +146,56 @@ export async function saveStoreSafe(store) {
   } catch (error) {
     return storageErrorMessage(error);
   }
+}
+
+function replaceDay(days, nextDay) {
+  return sortDays((days || []).map((day) => (day.date === nextDay.date ? nextDay : day)));
+}
+
+async function commitDays(nextDays, syncCloud) {
+  const previous = serializeStore(getStore());
+  persistStore({ days: nextDays });
+  try {
+    if (isCloudActive()) await syncCloud();
+  } catch (error) {
+    persistStore(previous);
+    throw error;
+  }
+  return getStore();
+}
+
+export async function deleteDay(date) {
+  const iso = String(date || '').trim();
+  return commitDays(
+    getDays().filter((day) => day.date !== iso),
+    () => deleteRemoteDay(iso),
+  );
+}
+
+export async function deleteAppointment(date, index) {
+  const iso = String(date || '').trim();
+  const current = getDays().find((day) => day.date === iso);
+  if (!current || index < 0 || index >= current.appointments.length) {
+    throw new Error('Eintrag nicht gefunden');
+  }
+  const nextDay = normalizeDay({
+    ...current,
+    appointments: current.appointments.filter((_, appointmentIndex) => appointmentIndex !== index),
+  });
+  return commitDays(replaceDay(getDays(), nextDay), () => upsertDays([nextDay]));
+}
+
+export async function updateAppointment(date, index, appointment) {
+  const iso = String(date || '').trim();
+  const current = getDays().find((day) => day.date === iso);
+  if (!current || index < 0 || index >= current.appointments.length) {
+    throw new Error('Eintrag nicht gefunden');
+  }
+  const normalized = normalizeAppointment(appointment);
+  if (!normalized) throw new Error('Bitte mindestens Titel, Beginn oder Hinweis angeben');
+  const appointments = current.appointments.map((entry, appointmentIndex) => (
+    appointmentIndex === index ? { ...normalized, highlighted: current.appointments[index].highlighted } : entry
+  ));
+  const nextDay = normalizeDay({ ...current, appointments });
+  return commitDays(replaceDay(getDays(), nextDay), () => upsertDays([nextDay]));
 }

@@ -1,5 +1,5 @@
 import { serializeDay } from '../../domain/days.js';
-import { supabaseRestAll, supabaseRpc } from './client.js';
+import { supabaseRest, supabaseRestAll, supabaseRpc } from './client.js';
 
 export async function loadSnapshot() {
   const [days, appointments] = await Promise.all([
@@ -37,4 +37,10 @@ export async function upsertDays(days) {
     days: (days || []).map(serializeDay).filter(Boolean),
   };
   await supabaseRpc('upsert_days', { payload });
+}
+
+export async function deleteRemoteDay(date) {
+  const iso = String(date || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) throw new Error('Ungültiges Datum');
+  await supabaseRest(`/days?date=eq.${encodeURIComponent(iso)}`, { method: 'DELETE' });
 }

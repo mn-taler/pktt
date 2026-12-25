@@ -19,10 +19,11 @@ vi.mock('../../src/data/supabase/client.js', () => ({
     }];
   }),
   supabaseRpc: vi.fn(async () => null),
+  supabaseRest: vi.fn(async () => null),
 }));
 
-const { loadSnapshot, upsertDays } = await import('../../src/data/supabase/snapshot.js');
-const { supabaseRpc } = await import('../../src/data/supabase/client.js');
+const { loadSnapshot, upsertDays, deleteRemoteDay } = await import('../../src/data/supabase/snapshot.js');
+const { supabaseRpc, supabaseRest } = await import('../../src/data/supabase/client.js');
 
 describe('snapshot', () => {
   it('should join days with their appointments', async () => {
@@ -56,5 +57,10 @@ describe('snapshot', () => {
         }],
       },
     });
+  });
+
+  it('should delete a remote day by date', async () => {
+    await deleteRemoteDay('2026-12-23');
+    expect(supabaseRest).toHaveBeenCalledWith('/days?date=eq.2026-12-23', { method: 'DELETE' });
   });
 });

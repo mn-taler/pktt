@@ -25,7 +25,7 @@ async function boot() {
         setStatus('settings', error.message || 'Tagesplan konnte nicht geladen werden', 'error');
       }
 
-      initScheduleSection();
+      initScheduleSection({ onChange: refreshAll });
       initUploadSection({
         setStatus,
         onExtracted: (days) => {

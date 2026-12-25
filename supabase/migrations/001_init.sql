@@ -56,7 +56,7 @@ declare
   uid uuid := auth.uid();
   day_row jsonb;
   appointment_row jsonb;
-  day_id uuid;
+  current_day_id uuid;
   day_count int;
   appointment_count int;
   appointment_pos int;
@@ -93,10 +93,10 @@ begin
     on conflict (user_id, date) do update
       set weekday = excluded.weekday,
           updated_at = now()
-    returning id into day_id;
+    returning id into current_day_id;
 
     delete from public.appointments
-    where user_id = uid and day_id = day_id;
+    where user_id = uid and appointments.day_id = current_day_id;
 
     appointment_pos := 0;
     for appointment_row in
@@ -107,7 +107,7 @@ begin
       )
       values (
         uid,
-        day_id,
+        current_day_id,
         appointment_pos,
         left(coalesce(appointment_row->>'start', ''), 8),
         left(coalesce(appointment_row->>'end', ''), 8),
