@@ -203,7 +203,15 @@ button.section-toggle .list-info {
 }
 
 .upload-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex: 1;
+  padding: 12px;
+}
+
+.upload-actions button svg {
+  display: block;
 }
 
 .upload-preview {
@@ -285,20 +293,37 @@ button.tree-toggle:hover {
 
 .appointment-time {
   font-weight: 600;
-  color: var(--heading);
+  color: var(--appointment-time);
 }
 
 .appointment-title {
   font-weight: 600;
+  color: var(--appointment-title);
 }
 
 .appointment-meta,
 .appointment-note {
-  color: var(--text-muted);
   font-size: 13px;
 }
 
+.appointment-meta-sep {
+  color: var(--text-subtle);
+}
+
+.appointment-person {
+  color: var(--appointment-person);
+}
+
+.appointment-room {
+  color: var(--appointment-room);
+}
+
+.appointment-location {
+  color: var(--appointment-location);
+}
+
 .appointment-note {
+  color: var(--appointment-note);
   font-style: italic;
 }
 

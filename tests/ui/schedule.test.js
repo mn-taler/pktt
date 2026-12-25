@@ -15,6 +15,7 @@ describe('renderSchedule', () => {
             person: 'Hr. Yashar',
             room: '085',
             location: 'Arztzimmer EG',
+            note: 'Bitte nüchtern',
           }),
         ],
       }),
@@ -22,6 +23,9 @@ describe('renderSchedule', () => {
 
     expect(list.textContent).toContain('23.12.2026 - Mittwoch');
     expect(list.textContent).toContain('13:00–14:00');
-    expect(list.textContent).toContain('Hr. Yashar · 085 · Arztzimmer EG');
+    expect(list.querySelector('.appointment-person').textContent).toBe('Hr. Yashar');
+    expect(list.querySelector('.appointment-room').textContent).toBe('085');
+    expect(list.querySelector('.appointment-location').textContent).toBe('Arztzimmer EG');
+    expect(list.querySelector('.appointment-note').textContent).toBe('Bitte nüchtern');
   });
 });

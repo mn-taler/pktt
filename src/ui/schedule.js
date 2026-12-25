@@ -1,4 +1,3 @@
-import { appointmentMeta } from '../domain/appointments.js';
 import { formatDayLabel } from '../domain/dates.js';
 import { formatTimeRange } from '../domain/times.js';
 import { bindDisclosure, createTreeArrow } from './dom.js';
@@ -19,11 +18,26 @@ function appointmentCard(appointment) {
   title.textContent = appointment.title || 'Termin';
   item.appendChild(title);
 
-  const meta = appointmentMeta(appointment);
-  if (meta) {
+  const metaParts = [
+    ['person', appointment.person],
+    ['room', appointment.room],
+    ['location', appointment.location],
+  ].filter(([, value]) => String(value || '').trim());
+  if (metaParts.length > 0) {
     const metaEl = document.createElement('div');
     metaEl.className = 'appointment-meta';
-    metaEl.textContent = meta;
+    metaParts.forEach(([kind, value], index) => {
+      if (index > 0) {
+        const sep = document.createElement('span');
+        sep.className = 'appointment-meta-sep';
+        sep.textContent = ' · ';
+        metaEl.appendChild(sep);
+      }
+      const part = document.createElement('span');
+      part.className = `appointment-${kind}`;
+      part.textContent = String(value).trim();
+      metaEl.appendChild(part);
+    });
     item.appendChild(metaEl);
   }
 

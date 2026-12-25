@@ -61,8 +61,20 @@
           <div id="upload-panel" class="section-body">
             <p id="upload-status" class="section-status" aria-live="polite" hidden></p>
             <div class="upload-actions">
-              <button type="button" id="pick-photo-button">Foto wählen</button>
-              <button type="button" id="take-photo-button">Kamera</button>
+              <button type="button" id="pick-photo-button" aria-label="Foto wählen">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M18 22H4a2 2 0 0 1-2-2V6"></path>
+                  <path d="m22 13-1.296-1.296a2.41 2.41 0 0 0-3.408 0L11 18"></path>
+                  <circle cx="12" cy="8" r="2"></circle>
+                  <rect width="16" height="16" x="6" y="2" rx="2"></rect>
+                </svg>
+              </button>
+              <button type="button" id="take-photo-button" aria-label="Kamera">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
+                  <circle cx="12" cy="13" r="3"></circle>
+                </svg>
+              </button>
             </div>
             <img id="upload-preview" class="upload-preview" alt="Ausgewähltes Foto" hidden />
             <input type="file" id="photo-file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" hidden />
