@@ -1,0 +1,2 @@
+[functions.extract-schedule]
+verify_jwt = true

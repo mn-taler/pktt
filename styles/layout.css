@@ -1,0 +1,155 @@
+.page {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 24px 16px max(16px, env(safe-area-inset-bottom, 0px));
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.container,
+#app-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+  min-height: 0;
+}
+
+.container > p,
+.app-tagline {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+body.is-booting #sign-in-page,
+body.is-booting #app-shell {
+  visibility: hidden;
+}
+
+body.is-signed-out #app-shell {
+  display: none;
+}
+
+.glass-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+}
+
+.upload-section {
+  flex-shrink: 0;
+}
+
+.review-section {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.review-section[hidden] {
+  display: none !important;
+}
+
+.glass-panel.upload-section,
+.glass-panel.review-section,
+.glass-panel.schedule-section {
+  gap: 6px;
+}
+
+.upload-section h2,
+.review-section h2,
+.schedule-section h2 {
+  margin: 0;
+  flex-shrink: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--heading);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-panel {
+    background: color-mix(in srgb, var(--surface) 82%, transparent);
+  }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+}
+
+h1 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  min-width: 0;
+  font-size: 18px;
+  line-height: 1.15;
+}
+
+.header-icon {
+  width: 1em;
+  height: 1em;
+}
+
+.schedule-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.schedule-section:has(#schedule-panel[hidden]) {
+  flex: 0 0 auto;
+}
+
+#app-shell:has(#review-section:not([hidden])) .schedule-section {
+  flex: 0 1 34%;
+}
+
+.section-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  margin-top: 6px;
+}
+
+#schedule-panel {
+  flex: 1;
+  gap: 8px;
+  overflow: auto;
+}
+
+#review-panel {
+  flex: 1;
+  gap: 8px;
+  overflow: hidden;
+}
+
+#review-days {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+#upload-panel {
+  gap: 8px;
+}

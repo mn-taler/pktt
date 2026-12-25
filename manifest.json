@@ -1,0 +1,16 @@
+{
+  "name": "Clinical Timetables",
+  "short_name": "Timetables",
+  "description": "Tagespläne fotografieren, erkennen und digital anzeigen",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#e4f6e9",
+  "theme_color": "#1a2c22",
+  "icons": [
+    {
+      "src": "icons/icon128.png?v=2",
+      "sizes": "128x128",
+      "type": "image/png"
+    }
+  ]
+}

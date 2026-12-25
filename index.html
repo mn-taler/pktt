@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'">
+  <title>Clinical Timetables</title>
+  <link rel="icon" href="icons/icon128.png?v=2" type="image/png" sizes="128x128">
+  <meta name="theme-color" content="#1a2c22">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles/main.css">
+  <script src="src/theme-boot.js"></script>
+</head>
+<body class="is-booting">
+  <div class="page">
+    <div class="container">
+      <header class="header">
+        <h1>
+          <img src="icons/icon128.png?v=2" alt="" class="header-icon" />
+          CLINICAL TIMETABLES
+        </h1>
+        <div class="settings">
+          <button type="button" id="settings-button" class="settings-button" aria-label="Einstellungen" aria-expanded="false" aria-haspopup="true" aria-controls="settings-menu">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+          <div id="settings-menu" class="settings-menu" role="menu" hidden>
+            <button type="button" id="sign-in-google" class="settings-item" role="menuitem" hidden>Mit Google anmelden</button>
+            <button type="button" id="sign-out" class="settings-item" role="menuitem" hidden>Abmelden</button>
+            <label class="settings-item settings-toggle" role="menuitemcheckbox" aria-checked="false">
+              <input type="checkbox" id="dark-mode" />
+              <span>Dunkelmodus</span>
+            </label>
+          </div>
+        </div>
+      </header>
+      <p id="settings-status" class="section-status" aria-live="polite" hidden></p>
+      <p class="app-tagline">Fotografiere deine Tagespläne und erhalte eine digitale Ansicht.</p>
+      <section id="sign-in-page" class="glass-panel sign-in-panel" hidden>
+        <h2>ANMELDEN</h2>
+        <div class="sign-in-choice">
+          <p id="sign-in-hint" class="sign-in-hint">Melde dich mit Google an, damit deine Tagespläne im Konto bleiben und auf jedem Gerät wieder erscheinen.</p>
+          <button type="button" id="google-sign-in-button" class="google-sign-in">
+            <svg class="google-sign-in-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18" width="18" height="18" aria-hidden="true">
+              <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/>
+              <path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z"/>
+              <path fill="#FBBC05" d="M3.964 10.707c-.18-.54-.282-1.117-.282-1.707s.102-1.167.282-1.707V4.961H.957C.347 6.175 0 7.55 0 9s.348 2.825.957 4.039l3.007-2.332z"/>
+              <path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.961L3.964 7.293C4.672 5.163 6.656 3.58 9 3.58z"/>
+            </svg>
+            <span>Mit Google anmelden</span>
+          </button>
+        </div>
+      </section>
+      <div id="app-shell">
+        <section class="glass-panel upload-section">
+          <button type="button" id="upload-toggle" class="section-toggle" aria-expanded="true" aria-controls="upload-panel">
+            <h2>UPLOAD</h2>
+          </button>
+          <div id="upload-panel" class="section-body">
+            <p id="upload-status" class="section-status" aria-live="polite" hidden></p>
+            <div class="upload-actions">
+              <button type="button" id="pick-photo-button">Foto wählen</button>
+              <button type="button" id="take-photo-button">Kamera</button>
+            </div>
+            <img id="upload-preview" class="upload-preview" alt="Ausgewähltes Foto" hidden />
+            <input type="file" id="photo-file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" hidden />
+            <input type="file" id="camera-file" accept="image/*" capture="environment" hidden />
+          </div>
+        </section>
+
+        <section id="review-section" class="glass-panel review-section" hidden>
+          <button type="button" id="review-toggle" class="section-toggle" aria-expanded="true" aria-controls="review-panel">
+            <h2>CHECK</h2>
+            <p id="review-info" class="section-status list-info" aria-live="polite"></p>
+          </button>
+          <div id="review-panel" class="section-body">
+            <p id="review-status" class="section-status" aria-live="polite" hidden></p>
+            <div id="review-days"></div>
+            <div class="review-editor">
+              <div class="tree-link-action-bar">
+                <button type="button" id="review-discard" class="tree-link-bar-cancel">VERWERFEN</button>
+                <button type="button" id="review-save" class="tree-link-bar-save">SPEICHERN</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="glass-panel schedule-section">
+          <button type="button" id="schedule-toggle" class="section-toggle" aria-expanded="true" aria-controls="schedule-panel">
+            <h2>TIMETABLE</h2>
+            <p id="schedule-info" class="section-status list-info" aria-live="polite">Noch keine Tage gespeichert.</p>
+          </button>
+          <div id="schedule-panel" class="section-body">
+            <p id="schedule-status" class="section-status" aria-live="polite" hidden></p>
+            <ul id="day-list" class="day-list"></ul>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

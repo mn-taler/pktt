@@ -1,0 +1,412 @@
+.sign-in-panel {
+  gap: 18px;
+}
+
+.sign-in-panel h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--heading);
+}
+
+.sign-in-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sign-in-hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+button.google-sign-in {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 14px 18px;
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  background: var(--glass-well);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+button.google-sign-in:hover {
+  background: var(--surface-hover);
+}
+
+.google-sign-in-mark {
+  display: block;
+  flex-shrink: 0;
+}
+
+.settings {
+  position: relative;
+  flex-shrink: 0;
+}
+
+button.settings-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--icon);
+}
+
+button.settings-button:hover,
+button.settings-button[aria-expanded="true"] {
+  background: var(--surface-hover);
+}
+
+.settings-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 10;
+  min-width: 196px;
+  padding: 6px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+button.settings-item,
+.settings-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  margin: 0;
+  padding: 10px 12px;
+  min-height: 40px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+button.settings-item:hover,
+.settings-item:hover {
+  background: var(--surface-hover);
+}
+
+.settings-toggle {
+  gap: 10px;
+  user-select: none;
+}
+
+.settings-toggle input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  cursor: pointer;
+}
+
+.section-status {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.2;
+  color: var(--text-subtle);
+}
+
+.section-status.is-error {
+  color: var(--status-error);
+}
+
+.section-status.is-success {
+  color: var(--status-success);
+}
+
+.section-status.is-info {
+  color: var(--text-subtle);
+}
+
+.section-status:empty,
+.section-status[hidden] {
+  display: none;
+}
+
+.tree-arrow {
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+  transform: rotate(90deg);
+}
+
+button.tree-toggle[aria-expanded="true"] .tree-arrow,
+button.section-toggle[aria-expanded="true"] .tree-arrow {
+  transform: rotate(-90deg);
+}
+
+button.section-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 0;
+  min-height: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+}
+
+button.section-toggle:hover {
+  background: transparent;
+}
+
+button.section-toggle .list-info {
+  flex: 1;
+}
+
+.list-info {
+  min-width: 0;
+  flex: 1;
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.list-info.hidden {
+  display: block;
+  visibility: hidden;
+}
+
+#settings-status {
+  text-align: right;
+}
+
+.upload-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.upload-actions button {
+  flex: 1;
+}
+
+.upload-preview {
+  display: block;
+  width: 100%;
+  max-height: 180px;
+  object-fit: contain;
+  border-radius: 12px;
+  background: var(--glass-well);
+}
+
+.day-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.day-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  background: var(--glass-well);
+}
+
+button.tree-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+  min-height: 36px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+}
+
+button.tree-toggle:hover {
+  background: transparent;
+}
+
+.tree-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.tree-count {
+  flex-shrink: 0;
+  color: var(--text-subtle);
+}
+
+.appointment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.appointment-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+}
+
+.appointment-time {
+  font-weight: 600;
+  color: var(--heading);
+}
+
+.appointment-title {
+  font-weight: 600;
+}
+
+.appointment-meta,
+.appointment-note {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.appointment-note {
+  font-style: italic;
+}
+
+.review-day-fields,
+.review-appointment-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.review-day-fields label,
+.review-appointment-fields label,
+.review-note-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.review-appointment-fields .span-2,
+.review-note-field {
+  grid-column: 1 / -1;
+}
+
+.review-day-fields input,
+.review-appointment-fields input,
+.review-note-field textarea {
+  width: 100%;
+  padding: 8px 10px;
+  min-height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-inset);
+}
+
+.review-note-field textarea {
+  min-height: 64px;
+  resize: vertical;
+}
+
+.review-toolbar,
+.review-day-toolbar {
+  display: flex;
+  gap: 8px;
+}
+
+.review-toolbar button,
+.review-day-toolbar button {
+  flex: 1;
+  min-height: 40px;
+  padding: 8px 12px;
+}
+
+.tree-link-action-bar {
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  width: 100%;
+  min-height: 44px;
+  border-top: 1px solid var(--divider);
+  border-radius: 0 0 10px 10px;
+  background: var(--surface);
+}
+
+.tree-link-action-bar button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 6px 0 12px;
+  min-height: 44px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.tree-link-action-bar button:hover {
+  background: var(--surface-hover);
+}
+
+button.tree-link-bar-cancel {
+  border-right: 1px solid var(--divider);
+  color: var(--status-cancel, #c56d6d);
+}
+
+button.tree-link-bar-save {
+  color: var(--status-success);
+}
+
+.review-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface) 50%, transparent);
+}
+
+.review-editor-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+}
