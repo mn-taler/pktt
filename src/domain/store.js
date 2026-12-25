@@ -20,8 +20,8 @@ export function getStorageError() {
 }
 
 export function storageErrorMessage(error) {
-  if (error?.code === STORAGE_QUOTA) return 'Speicher ist voll';
-  return error?.message || 'Speichern fehlgeschlagen';
+  if (error?.code === STORAGE_QUOTA) return 'Storage is full';
+  return error?.message || 'Save failed';
 }
 
 export function isCloudActive() {
@@ -76,7 +76,7 @@ export function persistStore(store) {
     writeStoredValue(STORAGE_KEY, JSON.stringify(serializeStore(memoryStore)));
     storageLoadError = null;
   } catch {
-    throw createStorageError(STORAGE_QUOTA, 'Speicher ist voll');
+    throw createStorageError(STORAGE_QUOTA, 'Storage is full');
   }
   return memoryStore;
 }
@@ -176,7 +176,7 @@ export async function deleteAppointment(date, index) {
   const iso = String(date || '').trim();
   const current = getDays().find((day) => day.date === iso);
   if (!current || index < 0 || index >= current.appointments.length) {
-    throw new Error('Eintrag nicht gefunden');
+    throw new Error('Appointment not found');
   }
   const nextDay = normalizeDay({
     ...current,
@@ -189,10 +189,10 @@ export async function updateAppointment(date, index, appointment) {
   const iso = String(date || '').trim();
   const current = getDays().find((day) => day.date === iso);
   if (!current || index < 0 || index >= current.appointments.length) {
-    throw new Error('Eintrag nicht gefunden');
+    throw new Error('Appointment not found');
   }
   const normalized = normalizeAppointment(appointment);
-  if (!normalized) throw new Error('Bitte mindestens Titel, Beginn oder Hinweis angeben');
+  if (!normalized) throw new Error('Please enter at least a title, start time, or note');
   const appointments = current.appointments.map((entry, appointmentIndex) => (
     appointmentIndex === index ? { ...normalized, highlighted: current.appointments[index].highlighted } : entry
   ));

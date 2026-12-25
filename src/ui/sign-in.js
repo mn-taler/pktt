@@ -18,10 +18,10 @@ export function applyAuthView() {
   const hint = document.getElementById('sign-in-hint');
   const button = document.getElementById('google-sign-in-button');
   if (!isSupabaseConfigured()) {
-    if (hint) hint.textContent = 'Supabase ist noch nicht konfiguriert. Trage URL und Anon-Key in src/config.public.js ein.';
+    if (hint) hint.textContent = 'Supabase is not configured yet. Add the URL and anon key in src/config.public.js.';
     if (button) button.disabled = true;
   } else {
-    if (hint) hint.textContent = 'Melde dich mit Google an, damit deine Tagespläne im Konto bleiben und auf jedem Gerät wieder erscheinen.';
+    if (hint) hint.textContent = 'Sign in with Google to keep your timetables in your account and see them again on any device.';
     if (button) button.disabled = false;
   }
 }
@@ -33,7 +33,7 @@ export function initSignIn({ setStatus }) {
     try {
       await startGoogleSignIn();
     } catch (error) {
-      setStatus('settings', error.message || 'Anmeldung konnte nicht gestartet werden', 'error');
+      setStatus('settings', error.message || 'Sign-in could not be started', 'error');
     }
   });
 }

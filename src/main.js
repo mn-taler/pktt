@@ -22,7 +22,7 @@ async function boot() {
       try {
         await initStore();
       } catch (error) {
-        setStatus('settings', error.message || 'Tagesplan konnte nicht geladen werden', 'error');
+        setStatus('settings', error.message || 'The timetable could not be loaded', 'error');
       }
 
       initScheduleSection({ onChange: refreshAll });
@@ -37,7 +37,7 @@ async function boot() {
         onSave: async () => {
           const days = getReviewDays();
           if (days.length === 0) {
-            setStatus('review', 'Keine gültigen Tage zum Speichern', 'error');
+            setStatus('review', 'No valid days to save', 'error');
             return;
           }
           try {
@@ -48,20 +48,20 @@ async function boot() {
             const replaced = result.replaced.length;
             const added = result.added.length;
             if (replaced && added) {
-              setStatus('schedule', `${added} neu, ${replaced} aktualisiert`, 'success');
+              setStatus('schedule', `${added} new, ${replaced} updated`, 'success');
             } else if (replaced) {
-              setStatus('schedule', replaced === 1 ? '1 Tag aktualisiert' : `${replaced} Tage aktualisiert`, 'success');
+              setStatus('schedule', replaced === 1 ? '1 day updated' : `${replaced} days updated`, 'success');
             } else {
-              setStatus('schedule', added === 1 ? '1 Tag gespeichert' : `${added} Tage gespeichert`, 'success');
+              setStatus('schedule', added === 1 ? '1 day saved' : `${added} days saved`, 'success');
             }
           } catch (error) {
-            setStatus('review', error.message || 'Speichern fehlgeschlagen', 'error');
+            setStatus('review', error.message || 'Save failed', 'error');
           }
         },
         onDiscard: () => {
           hideReview();
           clearUploadPreview();
-          setStatus('upload', 'Erkennung verworfen', 'info');
+          setStatus('upload', 'Recognition discarded', 'info');
         },
       });
       appReady = true;
@@ -72,7 +72,7 @@ async function boot() {
   try {
     await initSession();
   } catch (error) {
-    setStatus('settings', error.message || 'Anmeldung fehlgeschlagen', 'error');
+    setStatus('settings', error.message || 'Sign-in failed', 'error');
   }
 
   initSignIn({ setStatus });

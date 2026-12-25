@@ -1,7 +1,7 @@
 import { getDays, getStorageError } from '../domain/store.js';
 
-const EMPTY_LIST_MESSAGE = 'Noch keine Tage gespeichert.';
-const DAMAGED_LIST_MESSAGE = 'Gespeicherte Daten sind beschädigt. Neue Speicherungen ersetzen sie.';
+const EMPTY_LIST_MESSAGE = 'No days saved yet.';
+const DAMAGED_LIST_MESSAGE = 'Saved data is damaged. New saves will replace it.';
 const STATUS_DURATION_MS = 3000;
 
 const SECTION_IDS = {
@@ -50,7 +50,7 @@ export function restoreScheduleInfo(days = getDays()) {
     applyTone(infoEl, 'info');
     return;
   }
-  infoEl.textContent = days.length === 1 ? '1 Tag' : `${days.length} Tage`;
+  infoEl.textContent = days.length === 1 ? '1 day' : `${days.length} days`;
   infoEl.hidden = false;
   applyTone(infoEl, 'info');
 }

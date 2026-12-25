@@ -21,7 +21,7 @@ export function normalizeDay(entry) {
     .map(normalizeAppointment)
     .filter(Boolean)
     .slice(0, MAX_APPOINTMENTS_PER_DAY)
-    .sort((a, b) => compareTimes(a.start, b.start) || a.title.localeCompare(b.title, 'de'));
+    .sort((a, b) => compareTimes(a.start, b.start) || a.title.localeCompare(b.title, 'en'));
 
   return {
     date,

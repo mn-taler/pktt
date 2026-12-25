@@ -20,6 +20,16 @@ export const THEME_COLOR_LIGHT = '#e4f6e9';
 export const THEME_COLOR_DARK = '#1a2c22';
 
 export const WEEKDAYS = [
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+];
+
+export const GERMAN_WEEKDAYS = [
   'Sonntag',
   'Montag',
   'Dienstag',
@@ -27,4 +37,19 @@ export const WEEKDAYS = [
   'Donnerstag',
   'Freitag',
   'Samstag',
+];
+
+export const MONTHS_SHORT = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
 ];

@@ -14,7 +14,7 @@ function createActionButton(labelText, icon, className) {
 }
 
 export function createActionBar({
-  confirmLabel = 'SPEICHERN',
+  confirmLabel = 'SAVE',
   confirmIcon = createCheckIcon(),
   confirmClass = 'tree-link-bar-save',
   barClass = '',
@@ -23,7 +23,7 @@ export function createActionBar({
 } = {}) {
   const bar = document.createElement('div');
   bar.className = barClass ? `tree-link-action-bar ${barClass}` : 'tree-link-action-bar';
-  const cancelBtn = createActionButton('ABBRECHEN', createCloseIcon(), 'tree-link-bar-cancel');
+  const cancelBtn = createActionButton('CANCEL', createCloseIcon(), 'tree-link-bar-cancel');
   const confirmBtn = createActionButton(confirmLabel, confirmIcon, confirmClass);
   cancelBtn.addEventListener('click', onCancel);
   confirmBtn.addEventListener('click', onConfirm);
@@ -38,7 +38,7 @@ export function createEditorActionBar(onSave, onCancel) {
 
 export function createDeleteActionBar(onDelete, onCancel) {
   return createActionBar({
-    confirmLabel: 'LÖSCHEN',
+    confirmLabel: 'DELETE',
     confirmIcon: createTrashIcon(18),
     confirmClass: 'tree-link-bar-delete',
     barClass: 'tree-link-confirm-bar',

@@ -65,7 +65,7 @@ function createConfirmMessage(label) {
 
   const prefix = document.createElement('span');
   prefix.className = 'tree-link-confirm-prefix';
-  prefix.textContent = 'Löschen\u00a0';
+  prefix.textContent = 'Delete\u00a0';
 
   const target = document.createElement('span');
   target.className = 'tree-link-confirm-target';
@@ -101,7 +101,7 @@ async function persistMutation(mutate, successMessage) {
     onScheduleChange();
     setStatus('schedule', successMessage, 'success');
   } catch (error) {
-    setStatus('schedule', error.message || 'Speichern fehlgeschlagen', 'error');
+    setStatus('schedule', error.message || 'Save failed', 'error');
   }
 }
 
@@ -119,36 +119,36 @@ function appointmentEditor(day, appointment, index) {
   start.dataset.field = 'start';
   const end = textInput(appointment.end, { placeholder: '08:00' });
   end.dataset.field = 'end';
-  const title = textInput(appointment.title, { placeholder: 'Titel' });
+  const title = textInput(appointment.title, { placeholder: 'Title' });
   title.dataset.field = 'title';
   const person = textInput(appointment.person, { placeholder: 'Person' });
   person.dataset.field = 'person';
-  const room = textInput(appointment.room, { placeholder: 'Raum' });
+  const room = textInput(appointment.room, { placeholder: 'Room' });
   room.dataset.field = 'room';
-  const location = textInput(appointment.location, { placeholder: 'Ort' });
+  const location = textInput(appointment.location, { placeholder: 'Location' });
   location.dataset.field = 'location';
 
-  grid.appendChild(field('Beginn', start));
-  grid.appendChild(field('Ende', end));
-  const titleField = field('Titel', title);
+  grid.appendChild(field('Start', start));
+  grid.appendChild(field('End', end));
+  const titleField = field('Title', title);
   titleField.classList.add('span-2');
   grid.appendChild(titleField);
   grid.appendChild(field('Person', person));
-  grid.appendChild(field('Raum', room));
-  const locationField = field('Ort', location);
+  grid.appendChild(field('Room', room));
+  const locationField = field('Location', location);
   locationField.classList.add('span-2');
   grid.appendChild(locationField);
 
   const note = document.createElement('textarea');
   note.dataset.field = 'note';
   note.value = appointment.note || '';
-  note.placeholder = 'Hinweis';
-  const noteField = field('Hinweis', note);
+  note.placeholder = 'Note';
+  const noteField = field('Note', note);
   noteField.classList.add('review-note-field');
 
   const save = () => persistMutation(
     () => updateAppointment(day.date, index, readAppointment(card)),
-    'Eintrag gespeichert',
+    'Appointment saved',
   );
 
   [start, end, title, person, room, location].forEach((input) => {
@@ -174,10 +174,10 @@ function appointmentEditor(day, appointment, index) {
 function appointmentCard(day, appointment, index) {
   if (deletingAppointment?.date === day.date && deletingAppointment.index === index) {
     return createDeleteConfirm(
-      appointment.title || 'Termin',
+      appointment.title || 'Appointment',
       () => persistMutation(
         () => deleteAppointment(day.date, index),
-        'Eintrag gelöscht',
+        'Appointment deleted',
       ),
       () => {
         deletingAppointment = null;
@@ -202,7 +202,7 @@ function appointmentCard(day, appointment, index) {
   time.textContent = formatTimeRange(appointment.start, appointment.end);
   body.appendChild(time);
 
-  const title = appointment.title || 'Termin';
+  const title = appointment.title || 'Appointment';
   const titleEl = document.createElement('div');
   titleEl.className = 'appointment-title';
   titleEl.textContent = title;
@@ -240,13 +240,13 @@ function appointmentCard(day, appointment, index) {
 
   const actions = document.createElement('div');
   actions.className = 'appointment-actions';
-  actions.appendChild(createIconButton(`Löschen ${title}`, createTrashIcon(), 'schedule-icon-action schedule-icon-delete', () => {
+  actions.appendChild(createIconButton(`Delete ${title}`, createTrashIcon(), 'schedule-icon-action schedule-icon-delete', () => {
     closeEditors();
     deletingAppointment = { date: day.date, index };
     expandedDays.add(day.date);
     onScheduleChange();
   }));
-  actions.appendChild(createIconButton(`Bearbeiten ${title}`, createEditIcon(), 'schedule-icon-action schedule-icon-edit', () => {
+  actions.appendChild(createIconButton(`Edit ${title}`, createEditIcon(), 'schedule-icon-action schedule-icon-edit', () => {
     closeEditors();
     editing = { date: day.date, index };
     expandedDays.add(day.date);
@@ -280,7 +280,7 @@ export function renderSchedule(listEl, days) {
     if (deletingDay === day.date) {
       listEl.appendChild(createDeleteConfirm(
         formatDayLabel(day),
-        () => persistMutation(() => deleteDay(day.date), 'Tag gelöscht'),
+        () => persistMutation(() => deleteDay(day.date), 'Day deleted'),
         () => {
           deletingDay = null;
           onScheduleChange();
@@ -331,7 +331,7 @@ export function renderSchedule(listEl, days) {
 
     row.appendChild(toggle);
     row.appendChild(createIconButton(
-      `Löschen ${formatDayLabel(day)}`,
+      `Delete ${formatDayLabel(day)}`,
       createTrashIcon(),
       'schedule-icon-action schedule-icon-delete',
       () => {

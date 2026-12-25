@@ -50,7 +50,7 @@ describe('renderSchedule', () => {
       }),
     ]);
 
-    expect(list.querySelector('.tree-label').textContent).toBe('23.12.2026 - Mittwoch');
+    expect(list.querySelector('.tree-label').textContent).toBe('23. Dec 2026 - Wednesday');
     expect(list.querySelector('.tree-count').textContent).toBe('1');
     expect(list.querySelector('.day-row .schedule-icon-delete')).toBeTruthy();
     expect(list.textContent).toContain('13:00–14:00');
@@ -71,7 +71,7 @@ describe('renderSchedule', () => {
     ]);
 
     list.querySelector('.day-row .schedule-icon-delete').click();
-    expect(list.querySelector('.day-card-confirm').textContent).toContain('23.12.2026 - Mittwoch');
+    expect(list.querySelector('.day-card-confirm').textContent).toContain('23. Dec 2026 - Wednesday');
     list.querySelector('.tree-link-bar-cancel').click();
     expect(list.querySelector('.day-card-confirm')).toBeNull();
     expect(getDays()).toHaveLength(2);

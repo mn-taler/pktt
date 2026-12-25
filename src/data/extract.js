@@ -10,7 +10,7 @@ export async function extractScheduleFromImage({ imageBase64, mimeType }) {
     .map(normalizeDay)
     .filter(Boolean);
   if (days.length === 0) {
-    throw new Error('Im Foto wurden keine Tagespläne erkannt');
+    throw new Error('No daily plans were recognized in the photo');
   }
   return days;
 }

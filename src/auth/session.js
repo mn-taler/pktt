@@ -56,7 +56,7 @@ async function authFetch(path, { method = 'POST', body, token } = {}) {
     }
   }
   if (!response.ok) {
-    const error = new Error(data?.error_description || data?.msg || data?.message || 'Anmeldung fehlgeschlagen');
+    const error = new Error(data?.error_description || data?.msg || data?.message || 'Sign-in failed');
     error.status = response.status;
     throw error;
   }

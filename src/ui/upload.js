@@ -32,16 +32,16 @@ export function clearUploadPreview() {
 async function handleFile(file, { setStatus, onExtracted }) {
   if (!file) return;
   setBusy(true);
-  setStatus('upload', 'Foto wird vorbereitet …', 'info');
+  setStatus('upload', 'Preparing photo …', 'info');
   try {
     const prepared = await prepareImage(file);
     showPreview(prepared.previewUrl);
-    setStatus('upload', 'Tagesplan wird erkannt …', 'info');
+    setStatus('upload', 'Reading timetable …', 'info');
     const days = await extractScheduleFromImage(prepared);
-    setStatus('upload', 'Bitte die erkannten Termine prüfen.', 'success');
+    setStatus('upload', 'Please review the recognized appointments.', 'success');
     onExtracted?.(days);
   } catch (error) {
-    setStatus('upload', error.message || 'Das Foto konnte nicht ausgewertet werden', 'error');
+    setStatus('upload', error.message || 'The photo could not be processed', 'error');
   } finally {
     setBusy(false);
   }

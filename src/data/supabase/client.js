@@ -4,7 +4,7 @@ import { getSupabaseAnonKey, getSupabaseUrl } from './config.js';
 export async function supabaseFetch(path, { method = 'GET', body, headers, raw = false } = {}) {
   const url = getSupabaseUrl();
   const anon = getSupabaseAnonKey();
-  if (!url || !anon) throw new Error('Supabase ist nicht konfiguriert');
+  if (!url || !anon) throw new Error('Supabase is not configured');
 
   const token = getAccessToken() || anon;
   const response = await fetch(`${url}${path}`, {
@@ -31,7 +31,7 @@ export async function supabaseFetch(path, { method = 'GET', body, headers, raw =
   if (!response.ok) {
     if (raw && response.status === 416) return { data: [], response };
     const message = data?.error_description || data?.msg || data?.message || data?.error || response.statusText;
-    const error = new Error(message || 'Anfrage fehlgeschlagen');
+    const error = new Error(message || 'Request failed');
     error.status = response.status;
     error.data = data;
     throw error;
@@ -75,7 +75,7 @@ export async function supabaseRestAll(path) {
     total = contentRangeTotal(range) ?? total;
 
     if (response.status === 416) {
-      if (total == null || rows.length < total) throw new Error('Der Tagesplan konnte nicht vollständig geladen werden');
+      if (total == null || rows.length < total) throw new Error('The timetable could not be loaded completely');
       return rows;
     }
 
@@ -86,11 +86,11 @@ export async function supabaseRestAll(path) {
 
     const next = contentRangeEnd(range);
     const nextOffset = next == null ? offset + batch.length : next + 1;
-    if (nextOffset <= offset) throw new Error('Der Tagesplan konnte nicht vollständig geladen werden');
+    if (nextOffset <= offset) throw new Error('The timetable could not be loaded completely');
     offset = nextOffset;
   }
 
-  throw new Error('Der Tagesplan konnte nicht vollständig geladen werden');
+  throw new Error('The timetable could not be loaded completely');
 }
 
 export async function supabaseRpc(name, payload) {

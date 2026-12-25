@@ -12,7 +12,7 @@ describe('normalizeDay', () => {
       ],
     });
     expect(day.date).toBe('2026-12-23');
-    expect(day.weekday).toBe('Mittwoch');
+    expect(day.weekday).toBe('Wednesday');
     expect(day.appointments.map((item) => item.start)).toEqual(['07:20', '12:00']);
   });
 

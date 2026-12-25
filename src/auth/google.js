@@ -20,7 +20,7 @@ async function challengeFrom(verifier) {
 }
 
 export async function startGoogleSignIn() {
-  if (!isSupabaseConfigured()) throw new Error('Supabase ist nicht konfiguriert');
+  if (!isSupabaseConfigured()) throw new Error('Supabase is not configured');
   const verifier = randomVerifier();
   const challenge = await challengeFrom(verifier);
   sessionStorage.setItem(AUTH_PKCE_KEY, verifier);

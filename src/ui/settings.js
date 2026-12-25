@@ -14,7 +14,7 @@ function refreshAuthItems() {
   if (!signOutButton) return;
   signOutButton.hidden = !session;
   const email = session?.user?.email;
-  signOutButton.textContent = email ? `Abmelden (${email})` : 'Abmelden';
+  signOutButton.textContent = email ? `Sign out (${email})` : 'Sign out';
 }
 
 export function initSettings({ setStatus, onSignedOut }) {
@@ -46,7 +46,7 @@ export function initSettings({ setStatus, onSignedOut }) {
     try {
       await startGoogleSignIn();
     } catch (error) {
-      setStatus('settings', error.message || 'Anmeldung konnte nicht gestartet werden', 'error');
+      setStatus('settings', error.message || 'Sign-in could not be started', 'error');
     }
   });
 

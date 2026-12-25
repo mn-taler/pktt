@@ -53,36 +53,36 @@ function appointmentEditor(appointment, onRemove) {
   start.dataset.field = 'start';
   const end = textInput(appointment.end, { placeholder: '08:00' });
   end.dataset.field = 'end';
-  const title = textInput(appointment.title, { placeholder: 'Titel' });
+  const title = textInput(appointment.title, { placeholder: 'Title' });
   title.dataset.field = 'title';
   const person = textInput(appointment.person, { placeholder: 'Person' });
   person.dataset.field = 'person';
-  const room = textInput(appointment.room, { placeholder: 'Raum' });
+  const room = textInput(appointment.room, { placeholder: 'Room' });
   room.dataset.field = 'room';
-  const location = textInput(appointment.location, { placeholder: 'Ort' });
+  const location = textInput(appointment.location, { placeholder: 'Location' });
   location.dataset.field = 'location';
 
-  grid.appendChild(field('Beginn', start));
-  grid.appendChild(field('Ende', end));
-  const titleField = field('Titel', title);
+  grid.appendChild(field('Start', start));
+  grid.appendChild(field('End', end));
+  const titleField = field('Title', title);
   titleField.classList.add('span-2');
   grid.appendChild(titleField);
   grid.appendChild(field('Person', person));
-  grid.appendChild(field('Raum', room));
-  const locationField = field('Ort', location);
+  grid.appendChild(field('Room', room));
+  const locationField = field('Location', location);
   locationField.classList.add('span-2');
   grid.appendChild(locationField);
 
   const note = document.createElement('textarea');
   note.dataset.field = 'note';
   note.value = appointment.note || '';
-  note.placeholder = 'Hinweis';
-  const noteField = field('Hinweis', note);
+  note.placeholder = 'Note';
+  const noteField = field('Note', note);
   noteField.classList.add('review-note-field');
 
   const remove = document.createElement('button');
   remove.type = 'button';
-  remove.textContent = 'Termin entfernen';
+  remove.textContent = 'Remove appointment';
   remove.addEventListener('click', onRemove);
 
   card.appendChild(grid);
@@ -108,8 +108,8 @@ function renderDraft(root, onChange) {
     date.dataset.field = 'date';
     const weekday = textInput(day.weekday);
     weekday.dataset.field = 'weekday';
-    dayFields.appendChild(field('Datum', date));
-    dayFields.appendChild(field('Wochentag', weekday));
+    dayFields.appendChild(field('Date', date));
+    dayFields.appendChild(field('Weekday', weekday));
     card.appendChild(dayFields);
 
     day.appointments.forEach((appointment, appointmentIndex) => {
@@ -124,7 +124,7 @@ function renderDraft(root, onChange) {
     toolbar.className = 'review-day-toolbar';
     const add = document.createElement('button');
     add.type = 'button';
-    add.textContent = 'Termin hinzufügen';
+    add.textContent = 'Add appointment';
     add.addEventListener('click', () => {
       draftDays = readDraftFromDom(root);
       draftDays[dayIndex].appointments.push(createEmptyAppointment());
@@ -132,7 +132,7 @@ function renderDraft(root, onChange) {
     });
     const removeDay = document.createElement('button');
     removeDay.type = 'button';
-    removeDay.textContent = 'Tag entfernen';
+    removeDay.textContent = 'Remove day';
     removeDay.addEventListener('click', () => {
       draftDays = readDraftFromDom(root);
       draftDays.splice(dayIndex, 1);
@@ -159,7 +159,7 @@ export function showReview(days) {
   if (!section || !root) return;
   section.hidden = draftDays.length === 0;
   if (info) {
-    info.textContent = draftDays.length === 1 ? '1 Tag erkannt' : `${draftDays.length} Tage erkannt`;
+    info.textContent = draftDays.length === 1 ? '1 day recognized' : `${draftDays.length} days recognized`;
   }
   const rerender = () => {
     renderDraft(root, rerender);

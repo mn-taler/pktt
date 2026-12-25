@@ -43,7 +43,7 @@ describe('snapshot', () => {
       payload: {
         days: [{
           date: '2026-12-23',
-          weekday: 'Mittwoch',
+          weekday: 'Wednesday',
           appointments: [{
             start: '07:20',
             end: '08:00',

@@ -19,18 +19,21 @@ describe('parseDate', () => {
 });
 
 describe('weekday helpers', () => {
-  it('should derive the German weekday from an ISO date', () => {
-    expect(weekdayFromDate('2026-12-23')).toBe('Mittwoch');
-    expect(weekdayFromDate('2026-12-27')).toBe('Sonntag');
+  it('should derive the English weekday from an ISO date', () => {
+    expect(weekdayFromDate('2026-12-23')).toBe('Wednesday');
+    expect(weekdayFromDate('2026-12-27')).toBe('Sunday');
   });
 
-  it('should normalize weekday names and fall back to the date', () => {
-    expect(normalizeWeekday('donnerstag', '2026-12-24')).toBe('Donnerstag');
-    expect(normalizeWeekday('', '2026-12-25')).toBe('Freitag');
+  it('should normalize German and English weekday names and fall back to the date', () => {
+    expect(normalizeWeekday('donnerstag', '2026-12-24')).toBe('Thursday');
+    expect(normalizeWeekday('wednesday', '2026-12-23')).toBe('Wednesday');
+    expect(normalizeWeekday('', '2026-12-25')).toBe('Friday');
   });
 
   it('should format the printed day label', () => {
     expect(formatDayLabel({ date: '2026-12-23', weekday: 'Mittwoch' }))
-      .toBe('23.12.2026 - Mittwoch');
+      .toBe('23. Dec 2026 - Wednesday');
+    expect(formatDayLabel({ date: '2026-01-03', weekday: 'Saturday' }))
+      .toBe('3. Jan 2026 - Saturday');
   });
 });

@@ -26,7 +26,7 @@ describe('review draft', () => {
     ]);
 
     expect(document.getElementById('review-section').hidden).toBe(false);
-    expect(document.querySelector('.tree-label').textContent).toBe('23.12.2026 - Mittwoch');
+    expect(document.querySelector('.tree-label').textContent).toBe('23. Dec 2026 - Wednesday');
     expect(document.querySelector('[data-field="highlighted"]')).toBeNull();
     const title = document.querySelector('[data-field="title"]');
     title.value = 'Aufnahmeuntersuchung';

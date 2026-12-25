@@ -36,7 +36,7 @@ function canvasToJpegBlob(canvas) {
     }
     canvas.toBlob((blob) => {
       if (blob) resolve(blob);
-      else reject(new Error('Das Foto konnte nicht umgewandelt werden'));
+      else reject(new Error('The photo could not be converted'));
     }, 'image/jpeg', JPEG_QUALITY);
   });
 }
@@ -67,13 +67,13 @@ async function decodeBitmap(file) {
 function drawScaled(source) {
   const width = source.width || source.naturalWidth;
   const height = source.height || source.naturalHeight;
-  if (!width || !height) throw new Error('Das Foto hat keine gültige Größe');
+  if (!width || !height) throw new Error('The photo has no valid size');
   const scale = Math.min(1, MAX_IMAGE_EDGE / Math.max(width, height));
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1, Math.round(width * scale));
   canvas.height = Math.max(1, Math.round(height * scale));
   const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('Das Foto konnte nicht vorbereitet werden');
+  if (!ctx) throw new Error('The photo could not be prepared');
   ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
   if (typeof source.close === 'function') source.close();
   return canvas;
@@ -82,7 +82,7 @@ function drawScaled(source) {
 function blobToBase64(blob) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onerror = () => reject(new Error('Das Foto konnte nicht gelesen werden'));
+    reader.onerror = () => reject(new Error('The photo could not be read'));
     reader.onload = () => {
       const result = String(reader.result || '');
       const comma = result.indexOf(',');
@@ -93,14 +93,14 @@ function blobToBase64(blob) {
 }
 
 export async function prepareImage(file) {
-  if (!file) throw new Error('Kein Foto ausgewählt');
-  if (file.size > MAX_IMAGE_BYTES) throw new Error('Das Foto ist zu groß');
+  if (!file) throw new Error('No photo selected');
+  if (file.size > MAX_IMAGE_BYTES) throw new Error('The photo is too large');
 
   const buffer = await file.arrayBuffer();
   const kind = sniffImageKind(buffer);
   const heic = isHeicFile(file, buffer);
   if (!kind && !heic && !String(file.type || '').startsWith('image/')) {
-    throw new Error('Bitte ein Foto im Format JPEG, PNG oder HEIC wählen');
+    throw new Error('Please choose a JPEG, PNG, or HEIC photo');
   }
 
   let source;
@@ -108,9 +108,9 @@ export async function prepareImage(file) {
     source = await decodeBitmap(file);
   } catch {
     if (heic) {
-      throw new Error('HEIC-Fotos können in diesem Browser nicht gelesen werden. Bitte als JPEG speichern oder auf dem iPhone hochladen.');
+      throw new Error('HEIC photos cannot be read in this browser. Please save as JPEG or upload from an iPhone.');
     }
-    throw new Error('Das Foto konnte nicht gelesen werden');
+    throw new Error('The photo could not be read');
   }
 
   const canvas = drawScaled(source);

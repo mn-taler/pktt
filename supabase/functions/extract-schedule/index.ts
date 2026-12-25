@@ -15,7 +15,7 @@ const RESPONSE_SCHEMA = {
         type: 'object',
         properties: {
           date: { type: 'string', description: 'ISO date YYYY-MM-DD' },
-          weekday: { type: 'string', description: 'German weekday name' },
+          weekday: { type: 'string', description: 'Weekday name' },
           appointments: {
             type: 'array',
             items: {
@@ -142,31 +142,31 @@ Deno.serve(async (req) => {
 
   const user = await requireUser(req);
   if (!user?.id) {
-    return jsonResponse({ error: 'Nicht angemeldet' }, 401);
+    return jsonResponse({ error: 'Not signed in' }, 401);
   }
 
   const apiKey = Deno.env.get('GEMINI_API_KEY') || '';
   if (!apiKey) {
-    return jsonResponse({ error: 'OCR ist nicht konfiguriert' }, 500);
+    return jsonResponse({ error: 'OCR is not configured' }, 500);
   }
 
   let body: { imageBase64?: string; mimeType?: string };
   try {
     body = await req.json();
   } catch {
-    return jsonResponse({ error: 'Ungültige Anfrage' }, 400);
+    return jsonResponse({ error: 'Invalid request' }, 400);
   }
 
   const imageBase64 = String(body.imageBase64 || '').replace(/\s+/g, '');
   const mimeType = String(body.mimeType || 'image/jpeg');
   if (!imageBase64) {
-    return jsonResponse({ error: 'Kein Foto übermittelt' }, 400);
+    return jsonResponse({ error: 'No photo submitted' }, 400);
   }
   if (imageBase64.length > MAX_BASE64_CHARS) {
-    return jsonResponse({ error: 'Das Foto ist zu groß' }, 413);
+    return jsonResponse({ error: 'The photo is too large' }, 413);
   }
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(mimeType)) {
-    return jsonResponse({ error: 'Nicht unterstütztes Bildformat' }, 400);
+    return jsonResponse({ error: 'Unsupported image format' }, 400);
   }
 
   const models = uniqueModels([
@@ -189,7 +189,7 @@ Deno.serve(async (req) => {
       const geminiBody = await geminiResponse.text();
       console.error('gemini_failed', model, geminiResponse.status, geminiErrorMessage(geminiResponse.status, geminiBody));
       if (geminiResponse.status === 401 || geminiResponse.status === 403) {
-        return jsonResponse({ error: 'Die Texterkennung ist fehlgeschlagen' }, 502);
+        return jsonResponse({ error: 'Text recognition failed' }, 502);
       }
       if (geminiResponse.status !== 429 && geminiResponse.status !== 503) break;
       if (attempt === 0) await sleep(1200);
@@ -199,8 +199,8 @@ Deno.serve(async (req) => {
 
   if (!geminiPayload) {
     const error = lastStatus === 429 || lastStatus === 503
-      ? 'Die Texterkennung ist gerade ausgelastet. Bitte gleich noch einmal versuchen.'
-      : 'Die Texterkennung ist fehlgeschlagen';
+      ? 'Text recognition is busy right now. Please try again shortly.'
+      : 'Text recognition failed';
     return jsonResponse({ error }, 502);
   }
 
@@ -208,10 +208,10 @@ Deno.serve(async (req) => {
   try {
     const parsed = JSON.parse(text);
     if (!parsed || !Array.isArray(parsed.days)) {
-      return jsonResponse({ error: 'Die Erkennung lieferte kein gültiges Ergebnis' }, 502);
+      return jsonResponse({ error: 'Recognition did not return a valid result' }, 502);
     }
     return jsonResponse({ days: parsed.days });
   } catch {
-    return jsonResponse({ error: 'Die Erkennung lieferte kein gültiges Ergebnis' }, 502);
+    return jsonResponse({ error: 'Recognition did not return a valid result' }, 502);
   }
 });

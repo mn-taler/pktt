@@ -1,4 +1,4 @@
-import { MAX_WEEKDAY_LENGTH, WEEKDAYS } from '../config.js';
+import { GERMAN_WEEKDAYS, MAX_WEEKDAY_LENGTH, MONTHS_SHORT, WEEKDAYS } from '../config.js';
 
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const DE_DATE = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/;
@@ -15,6 +15,14 @@ function isValidYmd(year, month, day) {
   return date.getUTCFullYear() === year
     && date.getUTCMonth() === month - 1
     && date.getUTCDate() === day;
+}
+
+function matchWeekdayName(value, names) {
+  const raw = String(value || '').trim().toLowerCase();
+  if (!raw) return -1;
+  const exact = names.findIndex((day) => day.toLowerCase() === raw);
+  if (exact >= 0) return exact;
+  return names.findIndex((day) => raw.startsWith(day.toLowerCase()));
 }
 
 export function toIsoDate(year, month, day) {
@@ -46,20 +54,19 @@ export function weekdayFromDate(isoDate) {
 }
 
 export function normalizeWeekday(value, isoDate) {
-  const raw = String(value || '').trim();
-  const match = WEEKDAYS.find((day) => day.toLowerCase() === raw.toLowerCase());
-  if (match) return match;
-  const fromHeader = WEEKDAYS.find((day) => raw.toLowerCase().startsWith(day.toLowerCase()));
-  if (fromHeader) return fromHeader.slice(0, MAX_WEEKDAY_LENGTH);
+  const english = matchWeekdayName(value, WEEKDAYS);
+  if (english >= 0) return WEEKDAYS[english].slice(0, MAX_WEEKDAY_LENGTH);
+  const german = matchWeekdayName(value, GERMAN_WEEKDAYS);
+  if (german >= 0) return WEEKDAYS[german].slice(0, MAX_WEEKDAY_LENGTH);
   return weekdayFromDate(isoDate);
 }
 
 export function formatDayLabel(day) {
   const weekday = normalizeWeekday(day?.weekday, day?.date);
   const iso = parseDate(day?.date);
-  if (!iso) return weekday || 'Unbekannter Tag';
+  if (!iso) return weekday || 'Unknown day';
   const [year, month, date] = iso.split('-');
-  return `${date}.${month}.${year} - ${weekday}`;
+  return `${Number(date)}. ${MONTHS_SHORT[Number(month) - 1]} ${year} - ${weekday}`;
 }
 
 export function compareIsoDates(a, b) {
