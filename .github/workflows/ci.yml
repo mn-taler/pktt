@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -22,10 +23,11 @@ jobs:
       - run: npm test
 
   deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     needs: test
     runs-on: ubuntu-latest
     permissions:
+      actions: write
       contents: read
       pages: write
       id-token: write
@@ -50,6 +52,16 @@ jobs:
           mkdir _site
           cp index.html manifest.json _site/
           cp -R icons src styles _site/
+      - name: Delete stale github-pages artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts" \
+            --paginate --jq '.artifacts[] | select(.name=="github-pages") | .id' \
+            | while read -r id; do
+                echo "Deleting stale artifact $id"
+                gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/$id"
+              done
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
