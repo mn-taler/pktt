@@ -1,18 +1,21 @@
 import { formatDayLabel } from '../domain/dates.js';
-import { deleteAppointment, deleteDay, getDays, updateAppointment } from '../domain/store.js';
+import { createEmptyAppointment } from '../domain/appointments.js';
+import { addAppointment, deleteAppointment, deleteDay, getDays, updateAppointment } from '../domain/store.js';
 import { formatTimeRange } from '../domain/times.js';
 import { createDeleteActionBar, createEditorActionBar } from './action-bar.js';
-import { bindDisclosure, createEditIcon, createTrashIcon, createTreeArrow } from './dom.js';
+import { bindDisclosure, createEditIcon, createPlusIcon, createTrashIcon, createTreeArrow } from './dom.js';
 import { setStatus } from './status.js';
 
 const expandedDays = new Set();
 let editing = null;
+let addingDay = null;
 let deletingDay = null;
 let deletingAppointment = null;
 let onScheduleChange = () => {};
 
 function closeEditors() {
   editing = null;
+  addingDay = null;
   deletingDay = null;
   deletingAppointment = null;
 }
@@ -105,9 +108,10 @@ async function persistMutation(mutate, successMessage) {
   }
 }
 
-function appointmentEditor(day, appointment, index) {
+function appointmentEditor(day, appointment, index = null) {
   const card = document.createElement('li');
   card.className = 'appointment-card appointment-card-editing';
+  const isNew = index == null;
 
   const body = document.createElement('div');
   body.className = 'appointment-editor-body';
@@ -147,8 +151,10 @@ function appointmentEditor(day, appointment, index) {
   noteField.classList.add('review-note-field');
 
   const save = () => persistMutation(
-    () => updateAppointment(day.date, index, readAppointment(card)),
-    'Appointment saved',
+    () => (isNew
+      ? addAppointment(day.date, readAppointment(card))
+      : updateAppointment(day.date, index, readAppointment(card))),
+    isNew ? 'Appointment added' : 'Appointment saved',
   );
 
   [start, end, title, person, room, location].forEach((input) => {
@@ -261,6 +267,7 @@ function appointmentCard(day, appointment, index) {
 function pruneUiState(days) {
   const dates = new Set(days.map((day) => day.date));
   if (deletingDay && !dates.has(deletingDay)) deletingDay = null;
+  if (addingDay && !dates.has(addingDay)) addingDay = null;
   if (editing) {
     const day = days.find((entry) => entry.date === editing.date);
     if (!day || editing.index < 0 || editing.index >= day.appointments.length) editing = null;
@@ -317,6 +324,9 @@ export function renderSchedule(listEl, days) {
     const panel = document.createElement('ul');
     panel.className = 'appointment-list';
     panel.hidden = !open;
+    if (addingDay === day.date) {
+      panel.appendChild(appointmentEditor(day, createEmptyAppointment()));
+    }
     day.appointments.forEach((appointment, index) => {
       panel.appendChild(appointmentCard(day, appointment, index));
     });
@@ -330,6 +340,17 @@ export function renderSchedule(listEl, days) {
     });
 
     row.appendChild(toggle);
+    row.appendChild(createIconButton(
+      `Add appointment ${formatDayLabel(day)}`,
+      createPlusIcon(),
+      'schedule-icon-action schedule-icon-add',
+      () => {
+        closeEditors();
+        addingDay = day.date;
+        expandedDays.add(day.date);
+        onScheduleChange();
+      },
+    ));
     row.appendChild(createIconButton(
       `Delete ${formatDayLabel(day)}`,
       createTrashIcon(),

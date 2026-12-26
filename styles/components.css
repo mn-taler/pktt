@@ -311,6 +311,10 @@ button.schedule-icon-action:hover {
   background: var(--surface-hover);
 }
 
+button.schedule-icon-add {
+  color: var(--add);
+}
+
 button.schedule-icon-action svg {
   display: block;
 }

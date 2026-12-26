@@ -1,4 +1,4 @@
-import { STORAGE_CORRUPT_KEY, STORAGE_KEY } from '../config.js';
+import { MAX_APPOINTMENTS_PER_DAY, STORAGE_CORRUPT_KEY, STORAGE_KEY } from '../config.js';
 import { getSession } from '../auth/session.js';
 import { isSupabaseConfigured } from '../data/supabase/config.js';
 import { deleteRemoteDay, loadSnapshot, upsertDays } from '../data/supabase/snapshot.js';
@@ -181,6 +181,22 @@ export async function deleteAppointment(date, index) {
   const nextDay = normalizeDay({
     ...current,
     appointments: current.appointments.filter((_, appointmentIndex) => appointmentIndex !== index),
+  });
+  return commitDays(replaceDay(getDays(), nextDay), () => upsertDays([nextDay]));
+}
+
+export async function addAppointment(date, appointment) {
+  const iso = String(date || '').trim();
+  const current = getDays().find((day) => day.date === iso);
+  if (!current) throw new Error('Day not found');
+  if (current.appointments.length >= MAX_APPOINTMENTS_PER_DAY) {
+    throw new Error('This day already has the maximum number of appointments');
+  }
+  const normalized = normalizeAppointment(appointment);
+  if (!normalized) throw new Error('Please enter at least a title, start time, or note');
+  const nextDay = normalizeDay({
+    ...current,
+    appointments: [...current.appointments, normalized],
   });
   return commitDays(replaceDay(getDays(), nextDay), () => upsertDays([nextDay]));
 }

@@ -21,6 +21,7 @@ const {
   deleteDay,
   deleteAppointment,
   updateAppointment,
+  addAppointment,
 } = await import('../../src/domain/store.js');
 
 describe('normalizeStore', () => {
@@ -99,5 +100,23 @@ describe('schedule mutations', () => {
     await updateAppointment('2026-12-23', 0, makeAppointment({ title: 'Neu', note: 'Bitte nüchtern' }));
     expect(getDays()[0].appointments[0].title).toBe('Neu');
     expect(getDays()[0].appointments[0].note).toBe('Bitte nüchtern');
+  });
+
+  it('should add a custom appointment and keep the day sorted by time', async () => {
+    persistStore({
+      days: [makeDay({
+        appointments: [makeAppointment({ start: '09:00', end: '10:00', title: 'Visite' })],
+      })],
+    });
+
+    await addAppointment('2026-12-23', makeAppointment({
+      start: '08:00',
+      end: '08:30',
+      title: 'Eigener Termin',
+      note: 'Selbst eingetragen',
+    }));
+
+    expect(getDays()[0].appointments.map((appointment) => appointment.title)).toEqual(['Eigener Termin', 'Visite']);
+    expect(getDays()[0].appointments[0].note).toBe('Selbst eingetragen');
   });
 });
