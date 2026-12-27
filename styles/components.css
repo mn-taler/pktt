@@ -355,6 +355,7 @@ button.schedule-icon-action svg {
 
 .appointment-card-editing,
 .appointment-card-confirm,
+.day-card-editing,
 .day-card-confirm {
   flex-direction: column;
   align-items: stretch;
@@ -406,7 +407,8 @@ button.schedule-icon-action svg {
   border-top: 1px solid var(--divider);
 }
 
-.day-card-confirm .tree-link-confirm-bar {
+.day-card-confirm .tree-link-confirm-bar,
+.day-card-editing .tree-link-action-bar {
   border-radius: 0 0 14px 14px;
 }
 

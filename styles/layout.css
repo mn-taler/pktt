@@ -69,6 +69,17 @@ body.is-signed-out #app-shell {
   gap: 6px;
 }
 
+.section-heading-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.section-heading-row .section-toggle {
+  flex: 1;
+  min-width: 0;
+}
+
 .upload-section h2,
 .review-section h2,
 .schedule-section h2 {

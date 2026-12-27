@@ -100,10 +100,13 @@
         </section>
 
         <section class="glass-panel schedule-section">
-          <button type="button" id="schedule-toggle" class="section-toggle" aria-expanded="true" aria-controls="schedule-panel">
-            <h2>TIMETABLE</h2>
-            <p id="schedule-info" class="section-status list-info" aria-live="polite">No days saved yet.</p>
-          </button>
+          <div class="section-heading-row">
+            <button type="button" id="schedule-toggle" class="section-toggle" aria-expanded="true" aria-controls="schedule-panel">
+              <h2>TIMETABLE</h2>
+              <p id="schedule-info" class="section-status list-info" aria-live="polite">No days saved yet.</p>
+            </button>
+            <button type="button" id="schedule-add-day" class="schedule-icon-action schedule-icon-add" aria-label="Add day"></button>
+          </div>
           <div id="schedule-panel" class="section-body">
             <p id="schedule-status" class="section-status" aria-live="polite" hidden></p>
             <ul id="day-list" class="day-list"></ul>

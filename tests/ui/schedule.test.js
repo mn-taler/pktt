@@ -16,8 +16,12 @@ const { initScheduleSection, renderSchedule, resetScheduleUi } = await import('.
 
 function mount(days) {
   document.body.innerHTML = `
-    <p id="schedule-status" hidden></p>
-    <ul id="day-list"></ul>
+    <button type="button" id="schedule-toggle" aria-expanded="true" aria-controls="schedule-panel"></button>
+    <div id="schedule-panel">
+      <p id="schedule-status" hidden></p>
+      <button type="button" id="schedule-add-day" class="schedule-icon-action schedule-icon-add" aria-label="Add day"></button>
+      <ul id="day-list"></ul>
+    </div>
   `;
   persistStore({ days });
   const list = document.getElementById('day-list');
@@ -50,6 +54,7 @@ describe('renderSchedule', () => {
       }),
     ]);
 
+    expect(document.getElementById('schedule-add-day')).toBeTruthy();
     expect(list.querySelector('.tree-label').textContent).toBe('23. Dec 2026 - Wednesday');
     expect(list.querySelector('.tree-count').textContent).toBe('1');
     expect(list.querySelector('.day-row .schedule-icon-add')).toBeTruthy();
@@ -142,6 +147,30 @@ describe('renderSchedule', () => {
       expect(list.textContent).toContain('Eigener Termin');
       expect(list.querySelector('.appointment-card-editing')).toBeNull();
       expect(list.querySelector('.tree-count').textContent).toBe('2');
+    });
+  });
+
+  it('should add a custom day from the timetable plus button', async () => {
+    const list = mount([
+      makeDay({ date: '2026-12-23' }),
+    ]);
+
+    document.getElementById('schedule-add-day').click();
+    const editor = list.querySelector('.day-card-editing');
+    expect(editor).toBeTruthy();
+    expect(editor.querySelector('[data-field="date"]').value).toBe('');
+
+    const date = editor.querySelector('[data-field="date"]');
+    date.value = '2026-12-24';
+    date.dispatchEvent(new Event('input'));
+    expect(editor.querySelector('[data-field="weekday"]').value).toBe('Thursday');
+    list.querySelector('.tree-link-bar-save').click();
+
+    await vi.waitFor(() => {
+      expect(getDays().map((day) => day.date)).toEqual(['2026-12-23', '2026-12-24']);
+      expect(list.textContent).toContain('24. Dec 2026 - Thursday');
+      expect(list.querySelector('.day-card-editing')).toBeNull();
+      expect(list.querySelectorAll('.day-card')).toHaveLength(2);
     });
   });
 });

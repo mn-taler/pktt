@@ -22,6 +22,7 @@ const {
   deleteAppointment,
   updateAppointment,
   addAppointment,
+  addDay,
 } = await import('../../src/domain/store.js');
 
 describe('normalizeStore', () => {
@@ -118,5 +119,27 @@ describe('schedule mutations', () => {
 
     expect(getDays()[0].appointments.map((appointment) => appointment.title)).toEqual(['Eigener Termin', 'Visite']);
     expect(getDays()[0].appointments[0].note).toBe('Selbst eingetragen');
+  });
+
+  it('should add a custom day and keep the timetable sorted by date', async () => {
+    persistStore({
+      days: [makeDay({ date: '2026-12-23' })],
+    });
+
+    await addDay({ date: '2026-12-21', weekday: 'Montag' });
+
+    expect(getDays().map((day) => day.date)).toEqual(['2026-12-21', '2026-12-23']);
+    expect(getDays()[0].weekday).toBe('Monday');
+    expect(getDays()[0].appointments).toEqual([]);
+  });
+
+  it('should reject a custom day without a valid date or with an existing date', async () => {
+    persistStore({
+      days: [makeDay({ date: '2026-12-23' })],
+    });
+
+    await expect(addDay({ date: '' })).rejects.toThrow('Please enter a valid date');
+    await expect(addDay({ date: '2026-12-23' })).rejects.toThrow('This day already exists');
+    expect(getDays()).toHaveLength(1);
   });
 });

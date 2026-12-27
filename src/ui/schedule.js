@@ -1,6 +1,7 @@
-import { formatDayLabel } from '../domain/dates.js';
+import { formatDayLabel, weekdayFromDate } from '../domain/dates.js';
 import { createEmptyAppointment } from '../domain/appointments.js';
-import { addAppointment, deleteAppointment, deleteDay, getDays, updateAppointment } from '../domain/store.js';
+import { createEmptyDay } from '../domain/days.js';
+import { addAppointment, addDay, deleteAppointment, deleteDay, updateAppointment } from '../domain/store.js';
 import { formatTimeRange } from '../domain/times.js';
 import { createDeleteActionBar, createEditorActionBar } from './action-bar.js';
 import { bindDisclosure, createEditIcon, createPlusIcon, createTrashIcon, createTreeArrow } from './dom.js';
@@ -9,6 +10,7 @@ import { setStatus } from './status.js';
 const expandedDays = new Set();
 let editing = null;
 let addingDay = null;
+let addingNewDay = false;
 let deletingDay = null;
 let deletingAppointment = null;
 let onScheduleChange = () => {};
@@ -16,6 +18,7 @@ let onScheduleChange = () => {};
 function closeEditors() {
   editing = null;
   addingDay = null;
+  addingNewDay = false;
   deletingDay = null;
   deletingAppointment = null;
 }
@@ -106,6 +109,63 @@ async function persistMutation(mutate, successMessage) {
   } catch (error) {
     setStatus('schedule', error.message || 'Save failed', 'error');
   }
+}
+
+function readDay(card) {
+  return {
+    date: card.querySelector('[data-field="date"]').value,
+    weekday: card.querySelector('[data-field="weekday"]').value,
+  };
+}
+
+function dayEditor(day) {
+  const card = document.createElement('li');
+  card.className = 'day-card day-card-editing';
+
+  const body = document.createElement('div');
+  body.className = 'appointment-editor-body';
+
+  const fields = document.createElement('div');
+  fields.className = 'review-day-fields';
+
+  const date = textInput(day.date, { type: 'date' });
+  date.dataset.field = 'date';
+  const weekday = textInput(day.weekday, { placeholder: 'Weekday' });
+  weekday.dataset.field = 'weekday';
+
+  date.addEventListener('input', () => {
+    weekday.value = weekdayFromDate(date.value);
+  });
+
+  fields.appendChild(field('Date', date));
+  fields.appendChild(field('Weekday', weekday));
+
+  const save = () => persistMutation(
+    async () => {
+      const nextDay = await addDay(readDay(card));
+      const saved = nextDay.days.find((entry) => entry.date === date.value) || nextDay.days.at(-1);
+      if (saved?.date) expandedDays.add(saved.date);
+    },
+    'Day added',
+  );
+
+  [date, weekday].forEach((input) => {
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        save();
+      }
+    });
+  });
+
+  body.appendChild(fields);
+  card.appendChild(body);
+  card.appendChild(createEditorActionBar(save, () => {
+    closeEditors();
+    onScheduleChange();
+  }));
+  requestAnimationFrame(() => date.focus());
+  return card;
 }
 
 function appointmentEditor(day, appointment, index = null) {
@@ -283,6 +343,9 @@ function pruneUiState(days) {
 export function renderSchedule(listEl, days) {
   pruneUiState(days);
   listEl.innerHTML = '';
+  if (addingNewDay) {
+    listEl.appendChild(dayEditor(createEmptyDay()));
+  }
   for (const day of days) {
     if (deletingDay === day.date) {
       listEl.appendChild(createDeleteConfirm(
@@ -368,10 +431,29 @@ export function renderSchedule(listEl, days) {
   }
 }
 
+function openSchedulePanel() {
+  const toggle = document.getElementById('schedule-toggle');
+  const panel = document.getElementById('schedule-panel');
+  if (!toggle || !panel || !panel.hidden) return;
+  panel.hidden = false;
+  toggle.setAttribute('aria-expanded', 'true');
+}
+
 export function initScheduleSection({ onChange } = {}) {
   if (onChange) onScheduleChange = onChange;
   const toggle = document.getElementById('schedule-toggle');
   const panel = document.getElementById('schedule-panel');
+  const addDayButton = document.getElementById('schedule-add-day');
+  if (addDayButton && !addDayButton.querySelector('svg')) {
+    addDayButton.appendChild(createPlusIcon());
+    addDayButton.addEventListener('click', (event) => {
+      event.stopPropagation();
+      closeEditors();
+      addingNewDay = true;
+      openSchedulePanel();
+      onScheduleChange();
+    });
+  }
   if (!toggle || !panel) return;
   if (!toggle.querySelector('.tree-arrow')) toggle.appendChild(createTreeArrow());
   bindDisclosure(toggle, panel);
