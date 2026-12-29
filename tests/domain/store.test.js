@@ -141,6 +141,30 @@ describe('schedule mutations', () => {
     expect(getDays()[0].appointments[0].custom).toBe(true);
   });
 
+  it('should create a missing day when adding a custom appointment', async () => {
+    persistStore({
+      days: [makeDay({ date: '2026-12-23' })],
+    });
+
+    await addAppointment('2026-12-24', makeAppointment({
+      start: '08:00',
+      end: '08:30',
+      title: 'Eigener Termin',
+    }));
+
+    expect(getDays().map((day) => day.date)).toEqual(['2026-12-23', '2026-12-24']);
+    expect(getDays()[1].custom).toBe(true);
+    expect(getDays()[1].weekday).toBe('Thursday');
+    expect(getDays()[1].appointments[0].title).toBe('Eigener Termin');
+    expect(getDays()[1].appointments[0].custom).toBe(true);
+  });
+
+  it('should reject a custom appointment without a valid date', async () => {
+    persistStore({ days: [makeDay({ date: '2026-12-23' })] });
+    await expect(addAppointment('', makeAppointment({ title: 'Eigener Termin' }))).rejects.toThrow('Please enter a valid date');
+    expect(getDays()).toHaveLength(1);
+  });
+
   it('should add a custom day and keep the timetable sorted by date', async () => {
     persistStore({
       days: [makeDay({ date: '2026-12-23' })],

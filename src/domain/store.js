@@ -4,6 +4,7 @@ import { isSupabaseConfigured } from '../data/supabase/config.js';
 import { deleteRemoteDay, loadSnapshot, upsertDays } from '../data/supabase/snapshot.js';
 import { readStoredValue, removeStoredValue, writeStoredValue } from '../data/storage.js';
 import { normalizeAppointment } from './appointments.js';
+import { parseDate } from './dates.js';
 import { extractDaysPayload, mergeDays, normalizeDay, serializeDay, sortDays } from './days.js';
 
 export const STORAGE_QUOTA = 'STORAGE_QUOTA';
@@ -202,19 +203,32 @@ export async function deleteAppointment(date, index) {
 }
 
 export async function addAppointment(date, appointment) {
-  const iso = String(date || '').trim();
-  const current = getDays().find((day) => day.date === iso);
-  if (!current) throw new Error('Day not found');
-  if (current.appointments.length >= MAX_APPOINTMENTS_PER_DAY) {
-    throw new Error('This day already has the maximum number of appointments');
-  }
+  const iso = parseDate(date);
+  if (!iso) throw new Error('Please enter a valid date');
   const normalized = normalizeAppointment({ ...appointment, custom: true });
   if (!normalized) throw new Error('Please enter at least a title, start time, or note');
+
+  const current = getDays().find((day) => day.date === iso);
+  if (current) {
+    if (current.appointments.length >= MAX_APPOINTMENTS_PER_DAY) {
+      throw new Error('This day already has the maximum number of appointments');
+    }
+    const nextDay = normalizeDay({
+      ...current,
+      appointments: [...current.appointments, normalized],
+    });
+    return commitDays(replaceDay(getDays(), nextDay), () => upsertDays([nextDay]));
+  }
+
+  if (getDays().length >= MAX_DAYS) {
+    throw new Error('The timetable already has the maximum number of days');
+  }
   const nextDay = normalizeDay({
-    ...current,
-    appointments: [...current.appointments, normalized],
+    date: iso,
+    custom: true,
+    appointments: [normalized],
   });
-  return commitDays(replaceDay(getDays(), nextDay), () => upsertDays([nextDay]));
+  return commitDays(sortDays([...getDays(), nextDay]), () => upsertDays([nextDay]));
 }
 
 export async function updateAppointment(date, index, appointment) {

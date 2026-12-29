@@ -19,7 +19,6 @@ function mount(days) {
     <button type="button" id="schedule-toggle" aria-expanded="true" aria-controls="schedule-panel"></button>
     <div id="schedule-panel">
       <p id="schedule-status" hidden></p>
-      <button type="button" id="schedule-add-day" class="schedule-icon-action schedule-icon-add" aria-label="Add day"></button>
       <ul id="day-list"></ul>
     </div>
   `;
@@ -54,13 +53,11 @@ describe('renderSchedule', () => {
       }),
     ]);
 
-    expect(document.getElementById('schedule-add-day')).toBeTruthy();
     expect(list.querySelector('.tree-label').textContent).toBe('23. Dec 2026 - Wednesday');
     expect(list.querySelector('.tree-count').textContent).toBe('1');
-    expect(list.querySelector('.day-row .schedule-icon-add')).toBeTruthy();
+    expect(list.querySelector('.day-row .schedule-icon-add')).toBeNull();
     expect(list.querySelector('.day-row .schedule-icon-delete')).toBeTruthy();
     expect([...list.querySelectorAll('.day-row .schedule-icon-action')].map((button) => button.className)).toEqual([
-      'schedule-icon-action schedule-icon-add',
       'schedule-icon-action schedule-icon-delete',
     ]);
     expect(list.textContent).toContain('13:00–14:00');
@@ -121,56 +118,6 @@ describe('renderSchedule', () => {
     await vi.waitFor(() => {
       expect(getDays()[0].appointments.map((appointment) => appointment.title)).toEqual(['Visite']);
       expect(list.textContent).not.toContain('Frühstück');
-    });
-  });
-
-  it('should add a custom appointment from the day plus button', async () => {
-    const list = mount([
-      makeDay({
-        appointments: [makeAppointment({ start: '09:00', end: '10:00', title: 'Visite' })],
-      }),
-    ]);
-
-    list.querySelector('.day-row .schedule-icon-add').click();
-    const editor = list.querySelector('.appointment-card-editing');
-    expect(editor).toBeTruthy();
-    expect(editor.querySelector('[data-field="title"]').value).toBe('');
-
-    editor.querySelector('[data-field="start"]').value = '08:15';
-    editor.querySelector('[data-field="end"]').value = '08:45';
-    editor.querySelector('[data-field="title"]').value = 'Eigener Termin';
-    editor.querySelector('[data-field="note"]').value = 'Selbst eingetragen';
-    list.querySelector('.tree-link-bar-save').click();
-
-    await vi.waitFor(() => {
-      expect(getDays()[0].appointments.map((appointment) => appointment.title)).toEqual(['Eigener Termin', 'Visite']);
-      expect(list.textContent).toContain('Eigener Termin');
-      expect(list.querySelector('.appointment-card-editing')).toBeNull();
-      expect(list.querySelector('.tree-count').textContent).toBe('2');
-    });
-  });
-
-  it('should add a custom day from the timetable plus button', async () => {
-    const list = mount([
-      makeDay({ date: '2026-12-23' }),
-    ]);
-
-    document.getElementById('schedule-add-day').click();
-    const editor = list.querySelector('.day-card-editing');
-    expect(editor).toBeTruthy();
-    expect(editor.querySelector('[data-field="date"]').value).toBe('');
-
-    const date = editor.querySelector('[data-field="date"]');
-    date.value = '2026-12-24';
-    date.dispatchEvent(new Event('input'));
-    expect(editor.querySelector('[data-field="weekday"]').value).toBe('Thursday');
-    list.querySelector('.tree-link-bar-save').click();
-
-    await vi.waitFor(() => {
-      expect(getDays().map((day) => day.date)).toEqual(['2026-12-23', '2026-12-24']);
-      expect(list.textContent).toContain('24. Dec 2026 - Thursday');
-      expect(list.querySelector('.day-card-editing')).toBeNull();
-      expect(list.querySelectorAll('.day-card')).toHaveLength(2);
     });
   });
 });

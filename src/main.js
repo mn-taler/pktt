@@ -5,13 +5,19 @@ import { getDays, initStore, saveConfirmedDays } from './domain/store.js';
 import { applyAuthView, initSignIn, needsSignIn } from './ui/sign-in.js';
 import { initSettings } from './ui/settings.js';
 import { restoreScheduleInfo, setStatus } from './ui/status.js';
-import { initScheduleSection, renderSchedule } from './ui/schedule.js';
+import { closeComposeSheet, initComposeSection } from './ui/compose.js';
+import { expandScheduleDay, initScheduleSection, renderSchedule } from './ui/schedule.js';
 import { getReviewDays, hideReview, initReviewSection, showReview } from './ui/review.js';
 import { clearUploadPreview, initUploadSection } from './ui/upload.js';
 
 async function boot() {
   const dayList = document.getElementById('day-list');
   let appReady = false;
+
+  const setReviewing = (reviewing) => {
+    document.body.classList.toggle('is-reviewing', reviewing);
+    if (reviewing) closeComposeSheet();
+  };
 
   const refreshAll = () => {
     const days = getDays();
@@ -28,10 +34,17 @@ async function boot() {
       }
 
       initScheduleSection({ onChange: refreshAll });
+      initComposeSection({
+        onChange: (date) => {
+          expandScheduleDay(date);
+          refreshAll();
+        },
+      });
       initUploadSection({
         setStatus,
         onExtracted: (days) => {
           showReview(days);
+          setReviewing(!document.getElementById('review-section')?.hidden);
           document.getElementById('review-section')?.scrollIntoView({ block: 'nearest' });
         },
       });
@@ -45,6 +58,7 @@ async function boot() {
           try {
             const result = await saveConfirmedDays(days);
             hideReview();
+            setReviewing(false);
             clearUploadPreview();
             refreshAll();
             const replaced = result.replaced.length;
@@ -62,8 +76,9 @@ async function boot() {
         },
         onDiscard: () => {
           hideReview();
+          setReviewing(false);
           clearUploadPreview();
-          setStatus('upload', 'Recognition discarded', 'info');
+          setStatus('schedule', 'Recognition discarded', 'info');
         },
       });
       appReady = true;
@@ -82,6 +97,8 @@ async function boot() {
     setStatus,
     onSignedOut: () => {
       hideReview();
+      setReviewing(false);
+      closeComposeSheet();
       applyAuthView();
     },
     onShowPastChange: () => {

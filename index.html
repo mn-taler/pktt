@@ -58,34 +58,6 @@
         </div>
       </section>
       <div id="app-shell">
-        <section class="glass-panel upload-section">
-          <button type="button" id="upload-toggle" class="section-toggle" aria-expanded="true" aria-controls="upload-panel">
-            <h2>UPLOAD</h2>
-          </button>
-          <div id="upload-panel" class="section-body">
-            <p id="upload-status" class="section-status" aria-live="polite" hidden></p>
-            <div class="upload-actions">
-              <button type="button" id="pick-photo-button" aria-label="Choose photo">
-                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M18 22H4a2 2 0 0 1-2-2V6"></path>
-                  <path d="m22 13-1.296-1.296a2.41 2.41 0 0 0-3.408 0L11 18"></path>
-                  <circle cx="12" cy="8" r="2"></circle>
-                  <rect width="16" height="16" x="6" y="2" rx="2"></rect>
-                </svg>
-              </button>
-              <button type="button" id="take-photo-button" aria-label="Camera">
-                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
-                  <circle cx="12" cy="13" r="3"></circle>
-                </svg>
-              </button>
-            </div>
-            <img id="upload-preview" class="upload-preview" alt="Selected photo" hidden />
-            <input type="file" id="photo-file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" hidden />
-            <input type="file" id="camera-file" accept="image/*" capture="environment" hidden />
-          </div>
-        </section>
-
         <section id="review-section" class="glass-panel review-section" hidden>
           <button type="button" id="review-toggle" class="section-toggle" aria-expanded="true" aria-controls="review-panel">
             <h2>REVIEW</h2>
@@ -104,18 +76,103 @@
         </section>
 
         <section class="glass-panel schedule-section">
-          <div class="section-heading-row">
-            <button type="button" id="schedule-toggle" class="section-toggle" aria-expanded="true" aria-controls="schedule-panel">
-              <h2>TIMETABLE</h2>
-              <p id="schedule-info" class="section-status list-info" aria-live="polite">No days saved yet.</p>
-            </button>
-            <button type="button" id="schedule-add-day" class="schedule-icon-action schedule-icon-add" aria-label="Add day"></button>
-          </div>
+          <button type="button" id="schedule-toggle" class="section-toggle" aria-expanded="true" aria-controls="schedule-panel">
+            <h2>TIMETABLE</h2>
+            <p id="schedule-info" class="section-status list-info" aria-live="polite">No days saved yet.</p>
+          </button>
           <div id="schedule-panel" class="section-body">
             <p id="schedule-status" class="section-status" aria-live="polite" hidden></p>
             <ul id="day-list" class="day-list"></ul>
           </div>
         </section>
+      </div>
+    </div>
+    <button type="button" id="compose-fab" class="compose-fab" aria-label="Add" aria-expanded="false" aria-controls="compose-sheet">
+      <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+        <path d="M12 5v14M5 12h14"></path>
+      </svg>
+    </button>
+    <div id="compose-sheet" class="compose-sheet" hidden>
+      <button type="button" id="compose-backdrop" class="compose-backdrop" aria-label="Close"></button>
+      <div class="compose-panel" role="dialog" aria-modal="true" aria-labelledby="compose-title">
+        <div class="compose-handle" aria-hidden="true"></div>
+        <div class="compose-header">
+          <h2 id="compose-title">ADD</h2>
+          <button type="button" id="compose-close" class="compose-close" aria-label="Close">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+              <path d="M18 6L6 18M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+        <p id="upload-status" class="section-status" aria-live="polite" hidden></p>
+        <div id="compose-actions" class="compose-actions">
+          <div class="upload-actions">
+            <button type="button" id="pick-photo-button" aria-label="Choose photo">
+              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 22H4a2 2 0 0 1-2-2V6"></path>
+                <path d="m22 13-1.296-1.296a2.41 2.41 0 0 0-3.408 0L11 18"></path>
+                <circle cx="12" cy="8" r="2"></circle>
+                <rect width="16" height="16" x="6" y="2" rx="2"></rect>
+              </svg>
+            </button>
+            <button type="button" id="take-photo-button" aria-label="Camera">
+              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
+                <circle cx="12" cy="13" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+          <button type="button" id="custom-appointment-button" class="compose-custom">Custom appointment</button>
+        </div>
+        <img id="upload-preview" class="upload-preview" alt="Selected photo" hidden />
+        <div id="custom-appointment-form" class="custom-appointment-form" hidden>
+          <div class="review-day-fields">
+            <label>
+              <span>Date</span>
+              <input type="date" data-field="date" />
+            </label>
+          </div>
+          <div class="review-appointment-fields">
+            <label>
+              <span>Start</span>
+              <input data-field="start" placeholder="07:20" />
+            </label>
+            <label>
+              <span>End</span>
+              <input data-field="end" placeholder="08:00" />
+            </label>
+            <label class="span-2">
+              <span>Title</span>
+              <input data-field="title" placeholder="Title" />
+            </label>
+            <label>
+              <span>Person</span>
+              <input data-field="person" placeholder="Person" />
+            </label>
+            <label>
+              <span>Room</span>
+              <input data-field="room" placeholder="Room" />
+            </label>
+            <label class="span-2">
+              <span>Location</span>
+              <input data-field="location" placeholder="Location" />
+            </label>
+          </div>
+          <label class="review-note-field">
+            <span>Note</span>
+            <textarea data-field="note" placeholder="Note"></textarea>
+          </label>
+          <div class="tree-link-action-bar">
+            <button type="button" id="custom-appointment-cancel" class="tree-link-bar-cancel">
+              <span class="tree-link-update-label">CANCEL</span>
+            </button>
+            <button type="button" id="custom-appointment-save" class="tree-link-bar-save">
+              <span class="tree-link-update-label">SAVE</span>
+            </button>
+          </div>
+        </div>
+        <input type="file" id="photo-file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" hidden />
+        <input type="file" id="camera-file" accept="image/*" capture="environment" hidden />
       </div>
     </div>
   </div>

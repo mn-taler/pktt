@@ -1,4 +1,5 @@
 .page {
+  position: relative;
   max-width: 420px;
   margin: 0 auto;
   padding: 24px 16px max(16px, env(safe-area-inset-bottom, 0px));
@@ -28,11 +29,18 @@
 }
 
 body.is-booting #sign-in-page,
-body.is-booting #app-shell {
+body.is-booting #app-shell,
+body.is-booting .compose-fab,
+body.is-booting .compose-sheet {
   visibility: hidden;
 }
 
-body.is-signed-out #app-shell {
+body.is-signed-out #app-shell,
+body.is-signed-out .compose-fab,
+body.is-signed-out .compose-sheet,
+body.is-reviewing .compose-fab,
+body.is-reviewing .compose-sheet,
+body.is-composing .compose-fab {
   display: none;
 }
 
@@ -47,10 +55,6 @@ body.is-signed-out #app-shell {
   box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
   backdrop-filter: blur(22px) saturate(165%);
   -webkit-backdrop-filter: blur(22px) saturate(165%);
-}
-
-.upload-section {
-  flex-shrink: 0;
 }
 
 .review-section {
@@ -69,20 +73,9 @@ body.is-signed-out #app-shell {
   gap: 6px;
 }
 
-.section-heading-row {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.section-heading-row .section-toggle {
-  flex: 1;
-  min-width: 0;
-}
-
-.upload-section h2,
 .review-section h2,
-.schedule-section h2 {
+.schedule-section h2,
+.compose-header h2 {
   margin: 0;
   flex-shrink: 0;
   font-size: 16px;
@@ -147,6 +140,7 @@ h1 {
   flex: 1;
   gap: 8px;
   overflow: auto;
+  padding-bottom: 76px;
 }
 
 #review-panel {
@@ -161,6 +155,3 @@ h1 {
   overflow: auto;
 }
 
-#upload-panel {
-  gap: 8px;
-}
