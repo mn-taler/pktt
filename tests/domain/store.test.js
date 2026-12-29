@@ -58,6 +58,25 @@ describe('saveConfirmedDays', () => {
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY)).days).toHaveLength(2);
   });
 
+  it('should keep custom appointments when confirmed days replace a date', async () => {
+    persistStore({
+      days: [makeDay({
+        date: '2026-12-23',
+        appointments: [
+          makeAppointment({ title: 'Alt' }),
+          makeAppointment({ start: '16:00', end: '16:20', title: 'Eigener Termin', custom: true }),
+        ],
+      })],
+    });
+
+    await saveConfirmedDays([
+      makeDay({ date: '2026-12-23', appointments: [makeAppointment({ title: 'Neu' })] }),
+    ]);
+
+    expect(getDays()[0].appointments.map((appointment) => appointment.title)).toEqual(['Neu', 'Eigener Termin']);
+    expect(getDays()[0].appointments[1].custom).toBe(true);
+  });
+
   it('should load the persisted schedule', async () => {
     persistStore({ days: [makeDay()] });
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ days: [makeDay({ date: '2026-12-26', weekday: 'Samstag' })] }));
@@ -119,6 +138,7 @@ describe('schedule mutations', () => {
 
     expect(getDays()[0].appointments.map((appointment) => appointment.title)).toEqual(['Eigener Termin', 'Visite']);
     expect(getDays()[0].appointments[0].note).toBe('Selbst eingetragen');
+    expect(getDays()[0].appointments[0].custom).toBe(true);
   });
 
   it('should add a custom day and keep the timetable sorted by date', async () => {
@@ -130,6 +150,7 @@ describe('schedule mutations', () => {
 
     expect(getDays().map((day) => day.date)).toEqual(['2026-12-21', '2026-12-23']);
     expect(getDays()[0].weekday).toBe('Monday');
+    expect(getDays()[0].custom).toBe(true);
     expect(getDays()[0].appointments).toEqual([]);
   });
 

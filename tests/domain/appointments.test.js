@@ -14,6 +14,7 @@ describe('normalizeAppointment', () => {
       end: '08:00',
       title: 'Essenszeit',
       highlighted: true,
+      custom: false,
     });
   });
 

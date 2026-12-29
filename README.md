@@ -27,14 +27,15 @@ src/
   ui/
 styles/                 # Tokens, Glass-Layout, Komponenten
 supabase/
-  migrations/001_init.sql
+  migrations/
   functions/extract-schedule/
 tests/
 ```
 
 `src/main.js` verdrahtet die UI. Domain-Code greift nicht auf das DOM zu.
 
-Wenn ein bestätigter Upload dieselben Kalendertage enthält, werden genau diese Tage vollständig ersetzt. Andere gespeicherte Tage bleiben erhalten.
+Wenn ein bestätigter Upload dieselben Kalendertage enthält, werden die erkannten Termine dieser Tage ersetzt. Selbst angelegte Tage und Termine (`custom`) bleiben erhalten. Andere gespeicherte Tage bleiben ebenfalls erhalten.
+
 
 ## Lokal starten
 

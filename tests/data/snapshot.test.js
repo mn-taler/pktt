@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('../../src/data/supabase/client.js', () => ({
   supabaseRestAll: vi.fn(async (path) => {
     if (path.startsWith('/days')) {
-      return [{ id: 'day-1', date: '2026-12-23', weekday: 'Mittwoch' }];
+      return [{ id: 'day-1', date: '2026-12-23', weekday: 'Mittwoch', custom: false }];
     }
     return [{
       day_id: 'day-1',
@@ -16,6 +16,7 @@ vi.mock('../../src/data/supabase/client.js', () => ({
       location: '',
       note: '',
       highlighted: false,
+      custom: false,
     }];
   }),
   supabaseRpc: vi.fn(async () => null),
@@ -44,6 +45,7 @@ describe('snapshot', () => {
         days: [{
           date: '2026-12-23',
           weekday: 'Wednesday',
+          custom: false,
           appointments: [{
             start: '07:20',
             end: '08:00',
@@ -53,6 +55,7 @@ describe('snapshot', () => {
             location: '',
             note: '',
             highlighted: false,
+            custom: false,
           }],
         }],
       },

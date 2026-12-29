@@ -27,6 +27,7 @@ export function createEmptyAppointment() {
     location: '',
     note: '',
     highlighted: false,
+    custom: false,
   };
 }
 
@@ -51,6 +52,7 @@ export function normalizeAppointment(entry) {
     location: clip(entry.location, MAX_LOCATION_LENGTH),
     note: clip(entry.note, MAX_NOTE_LENGTH),
     highlighted: asBoolean(entry.highlighted),
+    custom: asBoolean(entry.custom),
   };
 
   if (!appointment.title && !appointment.start && !appointment.note) return null;

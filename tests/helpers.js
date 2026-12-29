@@ -8,6 +8,7 @@ export function makeAppointment(overrides = {}) {
     location: '',
     note: '',
     highlighted: false,
+    custom: false,
     ...overrides,
   };
 }
@@ -17,6 +18,7 @@ export function makeDay(overrides = {}) {
     date: '2026-12-23',
     weekday: 'Mittwoch',
     appointments: [makeAppointment()],
+    custom: false,
     ...overrides,
   };
 }

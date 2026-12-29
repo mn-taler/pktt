@@ -3,8 +3,8 @@ import { supabaseRest, supabaseRestAll, supabaseRpc } from './client.js';
 
 export async function loadSnapshot() {
   const [days, appointments] = await Promise.all([
-    supabaseRestAll('/days?select=id,date,weekday&order=date.asc,id.asc'),
-    supabaseRestAll('/appointments?select=day_id,position,start_time,end_time,title,person,room,location,note,highlighted&order=position.asc,id.asc'),
+    supabaseRestAll('/days?select=id,date,weekday,custom&order=date.asc,id.asc'),
+    supabaseRestAll('/appointments?select=day_id,position,start_time,end_time,title,person,room,location,note,highlighted,custom&order=position.asc,id.asc'),
   ]);
 
   const appointmentsByDay = new Map();
@@ -19,6 +19,7 @@ export async function loadSnapshot() {
       location: row.location || '',
       note: row.note || '',
       highlighted: Boolean(row.highlighted),
+      custom: Boolean(row.custom),
     });
     appointmentsByDay.set(row.day_id, list);
   }
@@ -27,6 +28,7 @@ export async function loadSnapshot() {
     days: (days || []).map((day) => ({
       date: day.date,
       weekday: day.weekday || '',
+      custom: Boolean(day.custom),
       appointments: appointmentsByDay.get(day.id) || [],
     })),
   };

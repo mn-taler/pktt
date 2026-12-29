@@ -175,6 +175,7 @@ export async function deleteDay(date) {
 export async function addDay(day) {
   const normalized = normalizeDay({
     ...(day && typeof day === 'object' ? day : {}),
+    custom: true,
     appointments: Array.isArray(day?.appointments) ? day.appointments : [],
   });
   if (!normalized) throw new Error('Please enter a valid date');
@@ -207,7 +208,7 @@ export async function addAppointment(date, appointment) {
   if (current.appointments.length >= MAX_APPOINTMENTS_PER_DAY) {
     throw new Error('This day already has the maximum number of appointments');
   }
-  const normalized = normalizeAppointment(appointment);
+  const normalized = normalizeAppointment({ ...appointment, custom: true });
   if (!normalized) throw new Error('Please enter at least a title, start time, or note');
   const nextDay = normalizeDay({
     ...current,
@@ -225,7 +226,11 @@ export async function updateAppointment(date, index, appointment) {
   const normalized = normalizeAppointment(appointment);
   if (!normalized) throw new Error('Please enter at least a title, start time, or note');
   const appointments = current.appointments.map((entry, appointmentIndex) => (
-    appointmentIndex === index ? { ...normalized, highlighted: current.appointments[index].highlighted } : entry
+    appointmentIndex === index ? {
+      ...normalized,
+      highlighted: current.appointments[index].highlighted,
+      custom: current.appointments[index].custom,
+    } : entry
   ));
   const nextDay = normalizeDay({ ...current, appointments });
   return commitDays(replaceDay(getDays(), nextDay), () => upsertDays([nextDay]));

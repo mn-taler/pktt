@@ -8,8 +8,24 @@ export function createEmptyDay(date = '') {
   return {
     date: iso,
     weekday: normalizeWeekday('', iso),
+    custom: false,
     appointments: [],
   };
+}
+
+function asBoolean(value) {
+  if (typeof value === 'boolean') return value;
+  const raw = String(value || '').trim().toLowerCase();
+  return raw === 'true' || raw === '1' || raw === 'yes' || raw === 'ja';
+}
+
+function limitAppointments(appointments) {
+  const custom = appointments.filter((appointment) => appointment.custom);
+  const recognized = appointments.filter((appointment) => !appointment.custom);
+  const keptCustom = custom.slice(0, MAX_APPOINTMENTS_PER_DAY);
+  const remaining = Math.max(0, MAX_APPOINTMENTS_PER_DAY - keptCustom.length);
+  return [...keptCustom, ...recognized.slice(0, remaining)]
+    .sort((a, b) => compareTimes(a.start, b.start) || a.title.localeCompare(b.title, 'en'));
 }
 
 export function normalizeDay(entry) {
@@ -17,15 +33,16 @@ export function normalizeDay(entry) {
   const date = parseDate(entry.date || entry.header || '');
   if (!date) return null;
 
-  const appointments = (Array.isArray(entry.appointments) ? entry.appointments : [])
-    .map(normalizeAppointment)
-    .filter(Boolean)
-    .slice(0, MAX_APPOINTMENTS_PER_DAY)
-    .sort((a, b) => compareTimes(a.start, b.start) || a.title.localeCompare(b.title, 'en'));
+  const appointments = limitAppointments(
+    (Array.isArray(entry.appointments) ? entry.appointments : [])
+      .map(normalizeAppointment)
+      .filter(Boolean),
+  );
 
   return {
     date,
     weekday: normalizeWeekday(entry.weekday || entry.header, date),
+    custom: asBoolean(entry.custom),
     appointments,
   };
 }
@@ -36,12 +53,22 @@ export function serializeDay(day) {
   return {
     date: normalized.date,
     weekday: normalized.weekday,
+    custom: normalized.custom,
     appointments: normalized.appointments.map(serializeAppointment),
   };
 }
 
 export function sortDays(days) {
   return [...days].sort((a, b) => compareIsoDates(a.date, b.date));
+}
+
+function recognizedAppointments(appointments) {
+  return (appointments || []).map((appointment) => ({ ...appointment, custom: false }));
+}
+
+function mergeDayAppointments(existing, incoming) {
+  const custom = (existing?.appointments || []).filter((appointment) => appointment.custom);
+  return [...recognizedAppointments(incoming?.appointments), ...custom];
 }
 
 export function mergeDays(existingDays, incomingDays) {
@@ -54,11 +81,25 @@ export function mergeDays(existingDays, incomingDays) {
   const replaced = [];
   const added = [];
   for (const day of incomingDays || []) {
-    const normalized = normalizeDay(day);
-    if (!normalized) continue;
-    if (byDate.has(normalized.date)) replaced.push(normalized.date);
-    else added.push(normalized.date);
-    byDate.set(normalized.date, normalized);
+    const incoming = normalizeDay({
+      ...(day && typeof day === 'object' ? day : {}),
+      custom: false,
+      appointments: recognizedAppointments(day?.appointments),
+    });
+    if (!incoming) continue;
+    const existing = byDate.get(incoming.date);
+    if (existing) {
+      replaced.push(incoming.date);
+      byDate.set(incoming.date, normalizeDay({
+        date: incoming.date,
+        weekday: incoming.weekday,
+        custom: existing.custom,
+        appointments: mergeDayAppointments(existing, incoming),
+      }));
+    } else {
+      added.push(incoming.date);
+      byDate.set(incoming.date, incoming);
+    }
   }
 
   const days = sortDays([...byDate.values()]).slice(0, MAX_DAYS);

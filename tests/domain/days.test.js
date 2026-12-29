@@ -39,4 +39,61 @@ describe('mergeDays', () => {
     expect(result.days[0].appointments[0].title).toBe('Neu');
     expect(result.days[1].appointments[0].title).toBe('Bleibt');
   });
+
+  it('should keep custom appointments when a matching day is uploaded again', () => {
+    const existing = [
+      makeDay({
+        date: '2026-12-23',
+        appointments: [
+          makeAppointment({ title: 'Alt' }),
+          makeAppointment({ start: '15:00', end: '15:30', title: 'Eigener Termin', custom: true }),
+        ],
+      }),
+    ];
+    const incoming = [
+      makeDay({ date: '2026-12-23', appointments: [makeAppointment({ title: 'Neu' })] }),
+    ];
+
+    const result = mergeDays(existing, incoming);
+    expect(result.days[0].appointments.map((appointment) => appointment.title)).toEqual(['Neu', 'Eigener Termin']);
+    expect(result.days[0].appointments.map((appointment) => appointment.custom)).toEqual([false, true]);
+  });
+
+  it('should keep a custom day that is missing from the upload', () => {
+    const existing = [
+      makeDay({ date: '2026-12-23' }),
+      makeDay({
+        date: '2026-12-24',
+        weekday: 'Donnerstag',
+        custom: true,
+        appointments: [makeAppointment({ title: 'Selbst angelegt', custom: true })],
+      }),
+    ];
+    const incoming = [
+      makeDay({ date: '2026-12-23', appointments: [makeAppointment({ title: 'Neu' })] }),
+    ];
+
+    const result = mergeDays(existing, incoming);
+    expect(result.days.map((day) => day.date)).toEqual(['2026-12-23', '2026-12-24']);
+    expect(result.days[1].custom).toBe(true);
+    expect(result.days[1].appointments[0].title).toBe('Selbst angelegt');
+  });
+
+  it('should merge recognized appointments into a custom day with the same date', () => {
+    const existing = [
+      makeDay({
+        date: '2026-12-23',
+        custom: true,
+        appointments: [makeAppointment({ start: '18:00', end: '18:30', title: 'Eigener Termin', custom: true })],
+      }),
+    ];
+    const incoming = [
+      makeDay({ date: '2026-12-23', appointments: [makeAppointment({ title: 'Visite' })] }),
+    ];
+
+    const result = mergeDays(existing, incoming);
+    expect(result.replaced).toEqual(['2026-12-23']);
+    expect(result.days[0].custom).toBe(true);
+    expect(result.days[0].appointments.map((appointment) => appointment.title)).toEqual(['Visite', 'Eigener Termin']);
+  });
 });
