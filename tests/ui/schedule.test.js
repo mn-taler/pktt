@@ -69,6 +69,7 @@ describe('renderSchedule', () => {
     expect(view.querySelector('.hour-grid')).toBeTruthy();
     expect(view.querySelector('.now-line')).toBeTruthy();
     expect(view.querySelector('.hour-event .appointment-title').textContent).toBe('Aufnahmeuntersuchung');
+    expect(Number.parseFloat(view.querySelector('.hour-event').style.height)).toBeGreaterThanOrEqual(96);
     expect(view.textContent).toContain('13:00–14:00');
     expect(view.querySelector('.appointment-person').textContent).toBe('Hr. Yashar');
     expect(view.querySelector('.appointment-room').textContent).toBe('085');

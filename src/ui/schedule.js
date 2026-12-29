@@ -3,12 +3,9 @@ import { deleteAppointment, updateAppointment } from '../domain/store.js';
 import { formatTimeRange, timeToMinutes } from '../domain/times.js';
 import { createDeleteActionBar, createEditorActionBar } from './action-bar.js';
 import { bindDisclosure, createEditIcon, createTrashIcon, createTreeArrow } from './dom.js';
+import { appointmentWindow, buildDayLayout } from './hour-layout.js';
 import { setStatus } from './status.js';
 
-const HOUR_HEIGHT = 56;
-const DAY_MINUTES = 24 * 60;
-const DEFAULT_DURATION_MINUTES = 30;
-const MIN_EVENT_MINUTES = 24;
 const NOW_TICK_MS = 30000;
 
 let selectedDate = todayIsoDate();
@@ -20,6 +17,7 @@ let nowTimer = null;
 let currentDays = [];
 let currentShowPast = false;
 let dayViewEl = null;
+let currentLayout = null;
 
 function closeEditors() {
   editing = null;
@@ -272,64 +270,14 @@ function appointmentCard(day, appointment, index) {
   return item;
 }
 
-function appointmentWindow(appointment) {
-  const start = timeToMinutes(appointment.start);
-  if (start == null) return null;
-  const parsedEnd = timeToMinutes(appointment.end);
-  const end = parsedEnd != null && parsedEnd > start ? parsedEnd : Math.min(DAY_MINUTES, start + DEFAULT_DURATION_MINUTES);
-  return { start, end };
-}
-
-function layoutTimedAppointments(appointments) {
-  const items = appointments
-    .map((appointment, index) => {
-      const window = appointmentWindow(appointment);
-      return window ? { appointment, index, ...window, column: 0, columns: 1 } : null;
-    })
-    .filter(Boolean)
-    .sort((a, b) => a.start - b.start || a.end - b.end || a.index - b.index);
-
-  let cluster = [];
-  let clusterEnd = -1;
-
-  const flushCluster = () => {
-    if (!cluster.length) return;
-    const columnEnds = [];
-    cluster.forEach((item) => {
-      let column = columnEnds.findIndex((end) => end <= item.start);
-      if (column < 0) {
-        column = columnEnds.length;
-        columnEnds.push(item.end);
-      } else {
-        columnEnds[column] = item.end;
-      }
-      item.column = column;
-    });
-    cluster.forEach((item) => {
-      item.columns = columnEnds.length;
-    });
-    cluster = [];
-    clusterEnd = -1;
-  };
-
-  items.forEach((item) => {
-    if (cluster.length && item.start >= clusterEnd) flushCluster();
-    cluster.push(item);
-    clusterEnd = Math.max(clusterEnd, item.end);
-  });
-  flushCluster();
-  return items;
-}
-
 function minutesNow(now = new Date()) {
   return now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
 }
 
 function updateNowLine(root = dayViewEl) {
   const line = root?.querySelector('.now-line');
-  if (!line) return;
-  const top = (minutesNow() / DAY_MINUTES) * (24 * HOUR_HEIGHT);
-  line.style.top = `${top}px`;
+  if (!line || !currentLayout) return;
+  line.style.top = `${currentLayout.mapMinutes(minutesNow())}px`;
 }
 
 function scrollDayView(day, appointments) {
@@ -342,7 +290,7 @@ function scrollDayView(day, appointments) {
   let minutes = 7 * 60;
   if (selectedDate === todayIsoDate()) minutes = Math.max(0, minutesNow() - 60);
   else if (timed[0]) minutes = Math.max(0, timed[0].start - 30);
-  dayViewEl.scrollTop = (minutes / 60) * HOUR_HEIGHT;
+  dayViewEl.scrollTop = currentLayout ? currentLayout.mapMinutes(minutes) : 0;
 }
 
 function renderDayNav() {
@@ -358,16 +306,17 @@ function renderDayNav() {
 }
 
 function renderHourGrid(day) {
+  currentLayout = buildDayLayout(day.appointments);
   const grid = document.createElement('div');
   grid.className = 'hour-grid';
-  grid.style.height = `${24 * HOUR_HEIGHT}px`;
+  grid.style.height = `${currentLayout.height}px`;
 
   const hours = document.createElement('div');
   hours.className = 'hour-labels';
   for (let hour = 0; hour < 24; hour += 1) {
     const label = document.createElement('div');
     label.className = 'hour-label';
-    label.style.height = `${HOUR_HEIGHT}px`;
+    label.style.height = `${currentLayout.hourHeight(hour)}px`;
     label.textContent = `${String(hour).padStart(2, '0')}:00`;
     hours.appendChild(label);
   }
@@ -377,16 +326,15 @@ function renderHourGrid(day) {
   for (let hour = 0; hour < 24; hour += 1) {
     const row = document.createElement('div');
     row.className = 'hour-row';
-    row.style.height = `${HOUR_HEIGHT}px`;
+    row.style.height = `${currentLayout.hourHeight(hour)}px`;
     canvas.appendChild(row);
   }
 
-  layoutTimedAppointments(day.appointments).forEach((item) => {
+  currentLayout.items.forEach((item) => {
     const event = appointmentCard(day, item.appointment, item.index);
     event.classList.add('hour-event');
-    const duration = Math.max(item.end - item.start, MIN_EVENT_MINUTES);
-    event.style.top = `${(item.start / 60) * HOUR_HEIGHT}px`;
-    event.style.height = `${(duration / 60) * HOUR_HEIGHT}px`;
+    event.style.top = `${item.top}px`;
+    event.style.height = `${item.height}px`;
     event.style.left = `calc(${(item.column / item.columns) * 100}% + 2px)`;
     event.style.width = `calc(${100 / item.columns}% - 4px)`;
     canvas.appendChild(event);
@@ -448,6 +396,7 @@ export function renderSchedule(viewEl, days, { showPast = false } = {}) {
   };
   pruneUiState(day);
   viewEl.innerHTML = '';
+  currentLayout = null;
 
   if (editing?.date === day.date || deletingAppointment?.date === day.date) {
     const index = editing?.index ?? deletingAppointment.index;
