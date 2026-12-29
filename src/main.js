@@ -1,4 +1,6 @@
 import { initSession } from './auth/session.js';
+import { resolveShowPastAppointments } from './data/preferences.js';
+import { visibleDays } from './domain/days.js';
 import { getDays, initStore, saveConfirmedDays } from './domain/store.js';
 import { applyAuthView, initSignIn, needsSignIn } from './ui/sign-in.js';
 import { initSettings } from './ui/settings.js';
@@ -13,7 +15,7 @@ async function boot() {
 
   const refreshAll = () => {
     const days = getDays();
-    renderSchedule(dayList, days);
+    renderSchedule(dayList, visibleDays(days, { showPast: resolveShowPastAppointments() }));
     restoreScheduleInfo(days);
   };
 
@@ -81,6 +83,9 @@ async function boot() {
     onSignedOut: () => {
       hideReview();
       applyAuthView();
+    },
+    onShowPastChange: () => {
+      if (appReady) refreshAll();
     },
   });
 

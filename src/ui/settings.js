@@ -2,7 +2,7 @@ import { DARK_MODE_KEY } from '../config.js';
 import { startGoogleSignIn } from '../auth/google.js';
 import { getSession, signOut } from '../auth/session.js';
 import { isSupabaseConfigured } from '../data/supabase/config.js';
-import { applyDarkMode, resolveDarkMode, saveDarkMode } from '../data/preferences.js';
+import { applyDarkMode, resolveDarkMode, resolveShowPastAppointments, saveDarkMode, saveShowPastAppointments } from '../data/preferences.js';
 import { readStoredValue } from '../data/storage.js';
 import { clearLocalStore } from '../domain/store.js';
 
@@ -17,11 +17,13 @@ function refreshAuthItems() {
   signOutButton.textContent = email ? `Sign out (${email})` : 'Sign out';
 }
 
-export function initSettings({ setStatus, onSignedOut }) {
+export function initSettings({ setStatus, onSignedOut, onShowPastChange } = {}) {
   const darkModeCheckbox = document.getElementById('dark-mode');
+  const showPastCheckbox = document.getElementById('show-past-appointments');
   const settingsButton = document.getElementById('settings-button');
   const settingsMenu = document.getElementById('settings-menu');
   const darkModeToggle = darkModeCheckbox.closest('.settings-toggle');
+  const showPastToggle = showPastCheckbox?.closest('.settings-toggle');
   const signIn = document.getElementById('sign-in-google');
   const signOutButton = document.getElementById('sign-out');
 
@@ -38,6 +40,11 @@ export function initSettings({ setStatus, onSignedOut }) {
   };
 
   applyResolvedDarkMode();
+  if (showPastCheckbox) {
+    const enabled = resolveShowPastAppointments();
+    showPastCheckbox.checked = enabled;
+    if (showPastToggle) showPastToggle.setAttribute('aria-checked', String(enabled));
+  }
   refreshAuthItems();
 
   signIn?.addEventListener('click', async (e) => {
@@ -64,6 +71,13 @@ export function initSettings({ setStatus, onSignedOut }) {
     saveDarkMode(enabled);
     applyDarkMode(enabled);
     if (darkModeToggle) darkModeToggle.setAttribute('aria-checked', String(enabled));
+  });
+
+  showPastCheckbox?.addEventListener('change', () => {
+    const enabled = showPastCheckbox.checked;
+    saveShowPastAppointments(enabled);
+    if (showPastToggle) showPastToggle.setAttribute('aria-checked', String(enabled));
+    onShowPastChange?.(enabled);
   });
 
   settingsButton.addEventListener('click', (e) => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mergeDays, normalizeDay } from '../../src/domain/days.js';
+import { mergeDays, normalizeDay, visibleDays } from '../../src/domain/days.js';
 import { makeAppointment, makeDay } from '../helpers.js';
 
 describe('normalizeDay', () => {
@@ -95,5 +95,25 @@ describe('mergeDays', () => {
     expect(result.replaced).toEqual(['2026-12-23']);
     expect(result.days[0].custom).toBe(true);
     expect(result.days[0].appointments.map((appointment) => appointment.title)).toEqual(['Visite', 'Eigener Termin']);
+  });
+});
+
+describe('visibleDays', () => {
+  it('should hide past days unless showPast is enabled', () => {
+    const days = [
+      makeDay({ date: '2026-12-28' }),
+      makeDay({ date: '2026-12-29' }),
+      makeDay({ date: '2026-12-30' }),
+    ];
+
+    expect(visibleDays(days, { today: '2026-12-29' }).map((day) => day.date)).toEqual([
+      '2026-12-29',
+      '2026-12-30',
+    ]);
+    expect(visibleDays(days, { showPast: true, today: '2026-12-29' }).map((day) => day.date)).toEqual([
+      '2026-12-28',
+      '2026-12-29',
+      '2026-12-30',
+    ]);
   });
 });

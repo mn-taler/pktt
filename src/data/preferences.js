@@ -1,4 +1,4 @@
-import { DARK_MODE_KEY, THEME_COLOR_DARK, THEME_COLOR_LIGHT } from '../config.js';
+import { DARK_MODE_KEY, SHOW_PAST_APPOINTMENTS_KEY, THEME_COLOR_DARK, THEME_COLOR_LIGHT } from '../config.js';
 import { readStoredValue, writeStoredValue } from './storage.js';
 
 export function prefersDarkMode() {
@@ -22,4 +22,12 @@ export function applyDarkMode(enabled) {
 
 export function saveDarkMode(enabled) {
   writeStoredValue(DARK_MODE_KEY, String(enabled));
+}
+
+export function resolveShowPastAppointments() {
+  return readStoredValue(SHOW_PAST_APPOINTMENTS_KEY) === 'true';
+}
+
+export function saveShowPastAppointments(enabled) {
+  writeStoredValue(SHOW_PAST_APPOINTMENTS_KEY, String(Boolean(enabled)));
 }

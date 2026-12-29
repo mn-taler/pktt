@@ -1,6 +1,9 @@
+import { resolveShowPastAppointments } from '../data/preferences.js';
+import { visibleDays } from '../domain/days.js';
 import { getDays, getStorageError } from '../domain/store.js';
 
 const EMPTY_LIST_MESSAGE = 'No days saved yet.';
+const EMPTY_UPCOMING_MESSAGE = 'No upcoming days.';
 const DAMAGED_LIST_MESSAGE = 'Saved data is damaged. New saves will replace it.';
 const STATUS_DURATION_MS = 3000;
 
@@ -44,13 +47,20 @@ export function restoreScheduleInfo(days = getDays()) {
     applyTone(infoEl, 'error');
     return;
   }
+  const visible = visibleDays(days, { showPast: resolveShowPastAppointments() });
   if (!days.length) {
     infoEl.textContent = EMPTY_LIST_MESSAGE;
     infoEl.hidden = false;
     applyTone(infoEl, 'info');
     return;
   }
-  infoEl.textContent = days.length === 1 ? '1 day' : `${days.length} days`;
+  if (!visible.length) {
+    infoEl.textContent = EMPTY_UPCOMING_MESSAGE;
+    infoEl.hidden = false;
+    applyTone(infoEl, 'info');
+    return;
+  }
+  infoEl.textContent = visible.length === 1 ? '1 day' : `${visible.length} days`;
   infoEl.hidden = false;
   applyTone(infoEl, 'info');
 }

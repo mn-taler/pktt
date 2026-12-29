@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDayLabel, normalizeWeekday, parseDate, weekdayFromDate } from '../../src/domain/dates.js';
+import { formatDayLabel, isPastDate, normalizeWeekday, parseDate, todayIsoDate, weekdayFromDate } from '../../src/domain/dates.js';
 
 describe('parseDate', () => {
   it('should accept ISO and German dates', () => {
@@ -35,5 +35,12 @@ describe('weekday helpers', () => {
       .toBe('23. Dec 2026 - Wednesday');
     expect(formatDayLabel({ date: '2026-01-03', weekday: 'Saturday' }))
       .toBe('3. Jan 2026 - Saturday');
+  });
+
+  it('should treat dates before today as past', () => {
+    expect(todayIsoDate(new Date(2026, 11, 29))).toBe('2026-12-29');
+    expect(isPastDate('2026-12-28', '2026-12-29')).toBe(true);
+    expect(isPastDate('2026-12-29', '2026-12-29')).toBe(false);
+    expect(isPastDate('2026-12-30', '2026-12-29')).toBe(false);
   });
 });

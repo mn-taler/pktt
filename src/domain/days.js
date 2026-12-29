@@ -1,6 +1,6 @@
 import { MAX_APPOINTMENTS_PER_DAY, MAX_DAYS } from '../config.js';
 import { normalizeAppointment, serializeAppointment } from './appointments.js';
-import { compareIsoDates, normalizeWeekday, parseDate } from './dates.js';
+import { compareIsoDates, isPastDate, normalizeWeekday, parseDate, todayIsoDate } from './dates.js';
 import { compareTimes } from './times.js';
 
 export function createEmptyDay(date = '') {
@@ -104,6 +104,12 @@ export function mergeDays(existingDays, incomingDays) {
 
   const days = sortDays([...byDate.values()]).slice(0, MAX_DAYS);
   return { days, added, replaced };
+}
+
+export function visibleDays(days, { showPast = false, today = todayIsoDate() } = {}) {
+  const list = Array.isArray(days) ? days : [];
+  if (showPast) return list;
+  return list.filter((day) => !isPastDate(day?.date, today));
 }
 
 export function extractDaysPayload(data) {

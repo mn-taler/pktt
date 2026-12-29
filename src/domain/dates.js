@@ -72,3 +72,12 @@ export function formatDayLabel(day) {
 export function compareIsoDates(a, b) {
   return String(a || '').localeCompare(String(b || ''));
 }
+
+export function todayIsoDate(now = new Date()) {
+  return toIsoDate(now.getFullYear(), now.getMonth() + 1, now.getDate());
+}
+
+export function isPastDate(isoDate, today = todayIsoDate()) {
+  const iso = parseDate(isoDate);
+  return Boolean(iso) && iso < today;
+}

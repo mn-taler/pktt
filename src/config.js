@@ -1,6 +1,7 @@
 export const STORAGE_KEY = 'pktt.schedule';
 export const STORAGE_CORRUPT_KEY = 'pktt.schedule.corrupt';
 export const DARK_MODE_KEY = 'pktt.darkMode';
+export const SHOW_PAST_APPOINTMENTS_KEY = 'pktt.showPastAppointments';
 export const AUTH_SESSION_KEY = 'pktt.auth.session';
 export const AUTH_PKCE_KEY = 'pktt.auth.pkce';
 

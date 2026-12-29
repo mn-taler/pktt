@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { applyDarkMode, resolveDarkMode } from '../../src/data/preferences.js';
+import { applyDarkMode, resolveDarkMode, resolveShowPastAppointments, saveShowPastAppointments } from '../../src/data/preferences.js';
 
 describe('dark mode', () => {
   it('should use the stored value before the system preference', () => {
@@ -28,5 +28,15 @@ describe('dark mode', () => {
     applyDarkMode(false);
     expect(document.documentElement.classList.contains('dark')).toBe(false);
     expect(meta.content).toBe('#e4f6e9');
+  });
+});
+
+describe('show past appointments', () => {
+  it('should default to hidden and persist the toggle', () => {
+    expect(resolveShowPastAppointments()).toBe(false);
+    saveShowPastAppointments(true);
+    expect(resolveShowPastAppointments()).toBe(true);
+    saveShowPastAppointments(false);
+    expect(resolveShowPastAppointments()).toBe(false);
   });
 });
