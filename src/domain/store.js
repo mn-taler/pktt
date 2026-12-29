@@ -195,9 +195,11 @@ export async function deleteAppointment(date, index) {
   if (!current || index < 0 || index >= current.appointments.length) {
     throw new Error('Appointment not found');
   }
+  const remaining = current.appointments.filter((_, appointmentIndex) => appointmentIndex !== index);
+  if (remaining.length === 0) return deleteDay(iso);
   const nextDay = normalizeDay({
     ...current,
-    appointments: current.appointments.filter((_, appointmentIndex) => appointmentIndex !== index),
+    appointments: remaining,
   });
   return commitDays(replaceDay(getDays(), nextDay), () => upsertDays([nextDay]));
 }

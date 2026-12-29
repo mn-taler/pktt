@@ -12,22 +12,32 @@ vi.mock('../../src/auth/session.js', () => ({
 }));
 
 const { persistStore, getDays } = await import('../../src/domain/store.js');
-const { initScheduleSection, renderSchedule, resetScheduleUi } = await import('../../src/ui/schedule.js');
+const { todayIsoDate } = await import('../../src/domain/dates.js');
+const {
+  initScheduleSection,
+  renderSchedule,
+  resetScheduleUi,
+  selectScheduleDay,
+} = await import('../../src/ui/schedule.js');
 
-function mount(days) {
+function mount(days, { showPast = true } = {}) {
   document.body.innerHTML = `
     <button type="button" id="schedule-toggle" aria-expanded="true" aria-controls="schedule-panel"></button>
     <div id="schedule-panel">
       <p id="schedule-status" hidden></p>
-      <ul id="day-list"></ul>
+      <button type="button" id="day-prev"></button>
+      <p id="day-weekday"></p>
+      <p id="day-date"></p>
+      <button type="button" id="day-next"></button>
+      <div id="day-view"></div>
     </div>
   `;
   persistStore({ days });
-  const list = document.getElementById('day-list');
-  const refresh = () => renderSchedule(list, getDays());
+  const view = document.getElementById('day-view');
+  const refresh = () => renderSchedule(view, getDays(), { showPast });
   initScheduleSection({ onChange: refresh });
   refresh();
-  return list;
+  return view;
 }
 
 describe('renderSchedule', () => {
@@ -36,9 +46,11 @@ describe('renderSchedule', () => {
     document.body.innerHTML = '';
   });
 
-  it('should render day labels and times', () => {
-    const list = mount([
+  it('should start on today and render appointments in the hour grid', () => {
+    const today = todayIsoDate();
+    const view = mount([
       makeDay({
+        date: today,
         appointments: [
           makeAppointment({
             start: '13:00',
@@ -53,71 +65,84 @@ describe('renderSchedule', () => {
       }),
     ]);
 
-    expect(list.querySelector('.tree-label').textContent).toBe('23. Dec 2026 - Wednesday');
-    expect(list.querySelector('.tree-count').textContent).toBe('1');
-    expect(list.querySelector('.day-row .schedule-icon-add')).toBeNull();
-    expect(list.querySelector('.day-row .schedule-icon-delete')).toBeTruthy();
-    expect([...list.querySelectorAll('.day-row .schedule-icon-action')].map((button) => button.className)).toEqual([
-      'schedule-icon-action schedule-icon-delete',
-    ]);
-    expect(list.textContent).toContain('13:00–14:00');
-    expect(list.querySelector('.appointment-person').textContent).toBe('Hr. Yashar');
-    expect(list.querySelector('.appointment-room').textContent).toBe('085');
-    expect(list.querySelector('.appointment-location').textContent).toBe('Arztzimmer EG');
-    expect(list.querySelector('.appointment-note').textContent).toBe('Bitte nüchtern');
-    expect([...list.querySelectorAll('.appointment-actions .schedule-icon-action')].map((button) => button.className)).toEqual([
+    expect(document.getElementById('day-weekday').textContent).toBeTruthy();
+    expect(view.querySelector('.hour-grid')).toBeTruthy();
+    expect(view.querySelector('.now-line')).toBeTruthy();
+    expect(view.querySelector('.hour-event .appointment-title').textContent).toBe('Aufnahmeuntersuchung');
+    expect(view.textContent).toContain('13:00–14:00');
+    expect(view.querySelector('.appointment-person').textContent).toBe('Hr. Yashar');
+    expect(view.querySelector('.appointment-room').textContent).toBe('085');
+    expect(view.querySelector('.appointment-location').textContent).toBe('Arztzimmer EG');
+    expect(view.querySelector('.appointment-note').textContent).toBe('Bitte nüchtern');
+    expect([...view.querySelectorAll('.appointment-actions .schedule-icon-action')].map((button) => button.className)).toEqual([
       'schedule-icon-action schedule-icon-delete',
       'schedule-icon-action schedule-icon-edit',
     ]);
   });
 
-  it('should confirm before deleting a day', async () => {
-    const list = mount([
+  it('should navigate across empty calendar days', () => {
+    const view = mount([
       makeDay({ date: '2026-12-23' }),
-      makeDay({ date: '2026-12-24', weekday: 'Donnerstag' }),
     ]);
+    selectScheduleDay('2026-12-23');
+    renderSchedule(view, getDays(), { showPast: true });
 
-    list.querySelector('.day-row .schedule-icon-delete').click();
-    expect(list.querySelector('.day-card-confirm').textContent).toContain('23. Dec 2026 - Wednesday');
-    list.querySelector('.tree-link-bar-cancel').click();
-    expect(list.querySelector('.day-card-confirm')).toBeNull();
-    expect(getDays()).toHaveLength(2);
-
-    list.querySelector('.day-row .schedule-icon-delete').click();
-    list.querySelector('.tree-link-bar-delete').click();
-    await vi.waitFor(() => {
-      expect(getDays().map((day) => day.date)).toEqual(['2026-12-24']);
-      expect(list.querySelectorAll('.day-card')).toHaveLength(1);
-    });
+    expect(document.getElementById('day-date').textContent).toContain('23. Dec 2026');
+    document.getElementById('day-next').click();
+    expect(document.getElementById('day-date').textContent).toContain('24. Dec 2026');
+    expect(view.querySelector('.hour-event')).toBeNull();
+    expect(view.querySelector('.now-line')).toBeNull();
   });
 
   it('should edit and delete a single appointment', async () => {
-    const list = mount([
+    const view = mount([
       makeDay({
+        date: '2026-12-23',
         appointments: [
           makeAppointment({ title: 'Essenszeit' }),
           makeAppointment({ start: '09:00', end: '10:00', title: 'Visite' }),
         ],
       }),
     ]);
+    selectScheduleDay('2026-12-23');
+    renderSchedule(view, getDays(), { showPast: true });
 
-    list.querySelector('.appointment-actions .schedule-icon-edit').click();
-    const title = list.querySelector('[data-field="title"]');
+    view.querySelector('.appointment-actions .schedule-icon-edit').click();
+    const title = view.querySelector('[data-field="title"]');
     expect(title.value).toBe('Essenszeit');
     title.value = 'Frühstück';
-    list.querySelector('.tree-link-bar-save').click();
+    view.querySelector('.tree-link-bar-save').click();
     await vi.waitFor(() => {
       expect(getDays()[0].appointments.map((appointment) => appointment.title)).toEqual(['Frühstück', 'Visite']);
-      expect(list.textContent).toContain('Frühstück');
-      expect(list.querySelector('.appointment-card-editing')).toBeNull();
+      expect(view.textContent).toContain('Frühstück');
+      expect(view.querySelector('.appointment-card-editing')).toBeNull();
     });
 
-    list.querySelector('.appointment-actions .schedule-icon-delete').click();
-    expect(list.querySelector('.appointment-card-confirm').textContent).toContain('Frühstück');
-    list.querySelector('.tree-link-bar-delete').click();
+    view.querySelector('.appointment-actions .schedule-icon-delete').click();
+    expect(view.querySelector('.appointment-card-confirm').textContent).toContain('Frühstück');
+    view.querySelector('.tree-link-bar-delete').click();
     await vi.waitFor(() => {
       expect(getDays()[0].appointments.map((appointment) => appointment.title)).toEqual(['Visite']);
-      expect(list.textContent).not.toContain('Frühstück');
+      expect(view.textContent).not.toContain('Frühstück');
+    });
+  });
+
+  it('should remove the day after its last appointment is deleted', async () => {
+    const view = mount([
+      makeDay({
+        date: '2026-12-23',
+        appointments: [makeAppointment({ title: 'Visite' })],
+      }),
+    ]);
+    selectScheduleDay('2026-12-23');
+    renderSchedule(view, getDays(), { showPast: true });
+
+    view.querySelector('.appointment-actions .schedule-icon-delete').click();
+    view.querySelector('.tree-link-bar-delete').click();
+    await vi.waitFor(() => {
+      expect(getDays()).toEqual([]);
+      expect(view.querySelector('.hour-event')).toBeNull();
+      expect(document.getElementById('day-date').textContent).toContain('23. Dec 2026');
     });
   });
 });

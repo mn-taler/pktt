@@ -112,6 +112,17 @@ describe('schedule mutations', () => {
     expect(getDays()[0].appointments.map((appointment) => appointment.title)).toEqual(['Zweit']);
   });
 
+  it('should delete the day after its last appointment is removed', async () => {
+    persistStore({
+      days: [makeDay({
+        appointments: [makeAppointment({ title: 'Einzig' })],
+      })],
+    });
+
+    await deleteAppointment('2026-12-23', 0);
+    expect(getDays()).toEqual([]);
+  });
+
   it('should update one appointment', async () => {
     persistStore({
       days: [makeDay({ appointments: [makeAppointment({ title: 'Alt' })] })],

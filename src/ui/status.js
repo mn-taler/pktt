@@ -1,9 +1,6 @@
-import { resolveShowPastAppointments } from '../data/preferences.js';
-import { visibleDays } from '../domain/days.js';
+import { todayIsoDate } from '../domain/dates.js';
 import { getDays, getStorageError } from '../domain/store.js';
 
-const EMPTY_LIST_MESSAGE = 'No days saved yet.';
-const EMPTY_UPCOMING_MESSAGE = 'No upcoming days.';
 const DAMAGED_LIST_MESSAGE = 'Saved data is damaged. New saves will replace it.';
 const STATUS_DURATION_MS = 3000;
 
@@ -34,7 +31,7 @@ function clearStatus(section) {
   el.classList.remove('is-success', 'is-error', 'is-info');
 }
 
-export function restoreScheduleInfo(days = getDays()) {
+export function restoreScheduleInfo(days = getDays(), selectedDate = todayIsoDate()) {
   const infoEl = document.getElementById('schedule-info');
   if (!infoEl) return;
   if (timeouts.scheduleInfo) {
@@ -47,20 +44,8 @@ export function restoreScheduleInfo(days = getDays()) {
     applyTone(infoEl, 'error');
     return;
   }
-  const visible = visibleDays(days, { showPast: resolveShowPastAppointments() });
-  if (!days.length) {
-    infoEl.textContent = EMPTY_LIST_MESSAGE;
-    infoEl.hidden = false;
-    applyTone(infoEl, 'info');
-    return;
-  }
-  if (!visible.length) {
-    infoEl.textContent = EMPTY_UPCOMING_MESSAGE;
-    infoEl.hidden = false;
-    applyTone(infoEl, 'info');
-    return;
-  }
-  infoEl.textContent = visible.length === 1 ? '1 day' : `${visible.length} days`;
+  const count = days.find((day) => day.date === selectedDate)?.appointments.length || 0;
+  infoEl.textContent = count === 1 ? '1 appointment' : `${count} appointments`;
   infoEl.hidden = false;
   applyTone(infoEl, 'info');
 }

@@ -32,3 +32,10 @@ export function formatTimeRange(start, end) {
 export function compareTimes(a, b) {
   return parseTime(a).localeCompare(parseTime(b));
 }
+
+export function timeToMinutes(value) {
+  const parsed = parseTime(value);
+  if (!parsed) return null;
+  const [hours, minutes] = parsed.split(':').map(Number);
+  return hours * 60 + minutes;
+}

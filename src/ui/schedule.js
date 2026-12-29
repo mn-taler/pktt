@@ -1,19 +1,28 @@
-import { formatDayLabel } from '../domain/dates.js';
-import { deleteAppointment, deleteDay, updateAppointment } from '../domain/store.js';
-import { formatTimeRange } from '../domain/times.js';
+import { formatDayLabel, isPastDate, shiftIsoDate, todayIsoDate, weekdayFromDate } from '../domain/dates.js';
+import { deleteAppointment, updateAppointment } from '../domain/store.js';
+import { formatTimeRange, timeToMinutes } from '../domain/times.js';
 import { createDeleteActionBar, createEditorActionBar } from './action-bar.js';
 import { bindDisclosure, createEditIcon, createTrashIcon, createTreeArrow } from './dom.js';
 import { setStatus } from './status.js';
 
-const expandedDays = new Set();
+const HOUR_HEIGHT = 56;
+const DAY_MINUTES = 24 * 60;
+const DEFAULT_DURATION_MINUTES = 30;
+const MIN_EVENT_MINUTES = 24;
+const NOW_TICK_MS = 30000;
+
+let selectedDate = todayIsoDate();
 let editing = null;
-let deletingDay = null;
 let deletingAppointment = null;
 let onScheduleChange = () => {};
+let lastScrolledDate = '';
+let nowTimer = null;
+let currentDays = [];
+let currentShowPast = false;
+let dayViewEl = null;
 
 function closeEditors() {
   editing = null;
-  deletingDay = null;
   deletingAppointment = null;
 }
 
@@ -82,9 +91,9 @@ function createConfirmMessage(label) {
   return message;
 }
 
-function createDeleteConfirm(label, onDelete, onCancel, extraClass) {
-  const card = document.createElement('li');
-  card.className = extraClass;
+function createDeleteConfirm(label, onDelete, onCancel) {
+  const card = document.createElement('div');
+  card.className = 'appointment-card appointment-card-confirm';
 
   const frame = document.createElement('div');
   frame.className = 'tree-link-confirm-frame';
@@ -106,7 +115,7 @@ async function persistMutation(mutate, successMessage) {
 }
 
 function appointmentEditor(day, appointment, index) {
-  const card = document.createElement('li');
+  const card = document.createElement('div');
   card.className = 'appointment-card appointment-card-editing';
 
   const body = document.createElement('div');
@@ -171,32 +180,7 @@ function appointmentEditor(day, appointment, index) {
   return card;
 }
 
-function appointmentCard(day, appointment, index) {
-  if (deletingAppointment?.date === day.date && deletingAppointment.index === index) {
-    return createDeleteConfirm(
-      appointment.title || 'Appointment',
-      () => persistMutation(
-        () => deleteAppointment(day.date, index),
-        'Appointment deleted',
-      ),
-      () => {
-        deletingAppointment = null;
-        onScheduleChange();
-      },
-      'appointment-card appointment-card-confirm',
-    );
-  }
-
-  if (editing?.date === day.date && editing.index === index) {
-    return appointmentEditor(day, appointment, index);
-  }
-
-  const item = document.createElement('li');
-  item.className = 'appointment-card';
-
-  const body = document.createElement('div');
-  body.className = 'appointment-card-body';
-
+function fillAppointmentBody(body, appointment) {
   const time = document.createElement('div');
   time.className = 'appointment-time';
   time.textContent = formatTimeRange(appointment.start, appointment.end);
@@ -238,128 +222,285 @@ function appointmentCard(day, appointment, index) {
     body.appendChild(note);
   }
 
+  return title;
+}
+
+function appointmentActions(day, appointment, index, title) {
   const actions = document.createElement('div');
   actions.className = 'appointment-actions';
   actions.appendChild(createIconButton(`Delete ${title}`, createTrashIcon(), 'schedule-icon-action schedule-icon-delete', () => {
     closeEditors();
     deletingAppointment = { date: day.date, index };
-    expandedDays.add(day.date);
     onScheduleChange();
   }));
   actions.appendChild(createIconButton(`Edit ${title}`, createEditIcon(), 'schedule-icon-action schedule-icon-edit', () => {
     closeEditors();
     editing = { date: day.date, index };
-    expandedDays.add(day.date);
     onScheduleChange();
   }));
+  return actions;
+}
 
+function appointmentCard(day, appointment, index) {
+  if (deletingAppointment?.date === day.date && deletingAppointment.index === index) {
+    return createDeleteConfirm(
+      appointment.title || 'Appointment',
+      () => persistMutation(
+        () => deleteAppointment(day.date, index),
+        'Appointment deleted',
+      ),
+      () => {
+        deletingAppointment = null;
+        onScheduleChange();
+      },
+    );
+  }
+
+  if (editing?.date === day.date && editing.index === index) {
+    return appointmentEditor(day, appointment, index);
+  }
+
+  const item = document.createElement('div');
+  item.className = 'appointment-card';
+  if (appointment.highlighted) item.classList.add('is-highlighted');
+
+  const body = document.createElement('div');
+  body.className = 'appointment-card-body';
+  const title = fillAppointmentBody(body, appointment);
   item.appendChild(body);
-  item.appendChild(actions);
+  item.appendChild(appointmentActions(day, appointment, index, title));
   return item;
 }
 
-function pruneUiState(days) {
-  const dates = new Set(days.map((day) => day.date));
-  if (deletingDay && !dates.has(deletingDay)) deletingDay = null;
+function appointmentWindow(appointment) {
+  const start = timeToMinutes(appointment.start);
+  if (start == null) return null;
+  const parsedEnd = timeToMinutes(appointment.end);
+  const end = parsedEnd != null && parsedEnd > start ? parsedEnd : Math.min(DAY_MINUTES, start + DEFAULT_DURATION_MINUTES);
+  return { start, end };
+}
+
+function layoutTimedAppointments(appointments) {
+  const items = appointments
+    .map((appointment, index) => {
+      const window = appointmentWindow(appointment);
+      return window ? { appointment, index, ...window, column: 0, columns: 1 } : null;
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.start - b.start || a.end - b.end || a.index - b.index);
+
+  let cluster = [];
+  let clusterEnd = -1;
+
+  const flushCluster = () => {
+    if (!cluster.length) return;
+    const columnEnds = [];
+    cluster.forEach((item) => {
+      let column = columnEnds.findIndex((end) => end <= item.start);
+      if (column < 0) {
+        column = columnEnds.length;
+        columnEnds.push(item.end);
+      } else {
+        columnEnds[column] = item.end;
+      }
+      item.column = column;
+    });
+    cluster.forEach((item) => {
+      item.columns = columnEnds.length;
+    });
+    cluster = [];
+    clusterEnd = -1;
+  };
+
+  items.forEach((item) => {
+    if (cluster.length && item.start >= clusterEnd) flushCluster();
+    cluster.push(item);
+    clusterEnd = Math.max(clusterEnd, item.end);
+  });
+  flushCluster();
+  return items;
+}
+
+function minutesNow(now = new Date()) {
+  return now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+}
+
+function updateNowLine(root = dayViewEl) {
+  const line = root?.querySelector('.now-line');
+  if (!line) return;
+  const top = (minutesNow() / DAY_MINUTES) * (24 * HOUR_HEIGHT);
+  line.style.top = `${top}px`;
+}
+
+function scrollDayView(day, appointments) {
+  if (!dayViewEl || lastScrolledDate === selectedDate) return;
+  lastScrolledDate = selectedDate;
+  const timed = appointments
+    .map((appointment) => appointmentWindow(appointment))
+    .filter(Boolean)
+    .sort((a, b) => a.start - b.start);
+  let minutes = 7 * 60;
+  if (selectedDate === todayIsoDate()) minutes = Math.max(0, minutesNow() - 60);
+  else if (timed[0]) minutes = Math.max(0, timed[0].start - 30);
+  dayViewEl.scrollTop = (minutes / 60) * HOUR_HEIGHT;
+}
+
+function renderDayNav() {
+  const weekdayEl = document.getElementById('day-weekday');
+  const dateEl = document.getElementById('day-date');
+  const prev = document.getElementById('day-prev');
+  const today = todayIsoDate();
+  const weekday = weekdayFromDate(selectedDate);
+  const label = formatDayLabel({ date: selectedDate, weekday });
+  if (weekdayEl) weekdayEl.textContent = weekday;
+  if (dateEl) dateEl.textContent = label.replace(` - ${weekday}`, '');
+  if (prev) prev.disabled = !currentShowPast && selectedDate <= today;
+}
+
+function renderHourGrid(day) {
+  const grid = document.createElement('div');
+  grid.className = 'hour-grid';
+  grid.style.height = `${24 * HOUR_HEIGHT}px`;
+
+  const hours = document.createElement('div');
+  hours.className = 'hour-labels';
+  for (let hour = 0; hour < 24; hour += 1) {
+    const label = document.createElement('div');
+    label.className = 'hour-label';
+    label.style.height = `${HOUR_HEIGHT}px`;
+    label.textContent = `${String(hour).padStart(2, '0')}:00`;
+    hours.appendChild(label);
+  }
+
+  const canvas = document.createElement('div');
+  canvas.className = 'hour-canvas';
+  for (let hour = 0; hour < 24; hour += 1) {
+    const row = document.createElement('div');
+    row.className = 'hour-row';
+    row.style.height = `${HOUR_HEIGHT}px`;
+    canvas.appendChild(row);
+  }
+
+  layoutTimedAppointments(day.appointments).forEach((item) => {
+    const event = appointmentCard(day, item.appointment, item.index);
+    event.classList.add('hour-event');
+    const duration = Math.max(item.end - item.start, MIN_EVENT_MINUTES);
+    event.style.top = `${(item.start / 60) * HOUR_HEIGHT}px`;
+    event.style.height = `${(duration / 60) * HOUR_HEIGHT}px`;
+    event.style.left = `calc(${(item.column / item.columns) * 100}% + 2px)`;
+    event.style.width = `calc(${100 / item.columns}% - 4px)`;
+    canvas.appendChild(event);
+  });
+
+  if (selectedDate === todayIsoDate()) {
+    const line = document.createElement('div');
+    line.className = 'now-line';
+    line.setAttribute('aria-hidden', 'true');
+    canvas.appendChild(line);
+  }
+
+  grid.appendChild(hours);
+  grid.appendChild(canvas);
+  return grid;
+}
+
+function pruneUiState(day) {
   if (editing) {
-    const day = days.find((entry) => entry.date === editing.date);
-    if (!day || editing.index < 0 || editing.index >= day.appointments.length) editing = null;
+    if (!day || editing.date !== day.date || editing.index < 0 || editing.index >= day.appointments.length) {
+      editing = null;
+    }
   }
   if (deletingAppointment) {
-    const day = days.find((entry) => entry.date === deletingAppointment.date);
-    if (!day || deletingAppointment.index < 0 || deletingAppointment.index >= day.appointments.length) {
+    if (!day || deletingAppointment.date !== day.date || deletingAppointment.index < 0 || deletingAppointment.index >= day.appointments.length) {
       deletingAppointment = null;
     }
   }
 }
 
-export function renderSchedule(listEl, days) {
-  pruneUiState(days);
-  listEl.innerHTML = '';
-  for (const day of days) {
-    if (deletingDay === day.date) {
-      listEl.appendChild(createDeleteConfirm(
-        formatDayLabel(day),
-        () => persistMutation(() => deleteDay(day.date), 'Day deleted'),
-        () => {
-          deletingDay = null;
-          onScheduleChange();
-        },
-        'day-card day-card-confirm',
-      ));
-      continue;
-    }
-
-    const card = document.createElement('li');
-    card.className = 'day-card';
-
-    const row = document.createElement('div');
-    row.className = 'day-row';
-
-    const toggle = document.createElement('button');
-    toggle.type = 'button';
-    toggle.className = 'tree-toggle';
-    const open = expandedDays.has(day.date) || expandedDays.size === 0;
-    if (open) expandedDays.add(day.date);
-    toggle.setAttribute('aria-expanded', String(open));
-    toggle.appendChild(createTreeArrow());
-
-    const label = document.createElement('span');
-    label.className = 'tree-label';
-    label.textContent = formatDayLabel(day);
-    toggle.appendChild(label);
-
-    const count = document.createElement('span');
-    count.className = 'tree-count';
-    count.textContent = String(day.appointments.length);
-    toggle.appendChild(count);
-
-    const panel = document.createElement('ul');
-    panel.className = 'appointment-list';
-    panel.hidden = !open;
-    day.appointments.forEach((appointment, index) => {
-      panel.appendChild(appointmentCard(day, appointment, index));
-    });
-
-    toggle.addEventListener('click', () => {
-      const nextOpen = panel.hidden;
-      panel.hidden = !nextOpen;
-      toggle.setAttribute('aria-expanded', String(nextOpen));
-      if (nextOpen) expandedDays.add(day.date);
-      else expandedDays.delete(day.date);
-    });
-
-    row.appendChild(toggle);
-    row.appendChild(createIconButton(
-      `Delete ${formatDayLabel(day)}`,
-      createTrashIcon(),
-      'schedule-icon-action schedule-icon-delete',
-      () => {
-        closeEditors();
-        deletingDay = day.date;
-        onScheduleChange();
-      },
-    ));
-
-    card.appendChild(row);
-    card.appendChild(panel);
-    listEl.appendChild(card);
-  }
+function clampSelectedDate(showPast) {
+  const today = todayIsoDate();
+  if (!selectedDate) selectedDate = today;
+  if (!showPast && isPastDate(selectedDate, today)) selectedDate = today;
 }
 
-export function expandScheduleDay(date) {
-  if (date) expandedDays.add(date);
+export function getSelectedScheduleDay() {
+  return selectedDate;
+}
+
+export function selectScheduleDay(date) {
+  const iso = String(date || '').trim();
+  if (!iso) return;
+  selectedDate = iso;
+  lastScrolledDate = '';
+}
+
+export function renderSchedule(viewEl, days, { showPast = false } = {}) {
+  dayViewEl = viewEl;
+  currentDays = Array.isArray(days) ? days : [];
+  currentShowPast = Boolean(showPast);
+  clampSelectedDate(currentShowPast);
+  renderDayNav();
+
+  const day = currentDays.find((entry) => entry.date === selectedDate) || {
+    date: selectedDate,
+    weekday: weekdayFromDate(selectedDate),
+    appointments: [],
+  };
+  pruneUiState(day);
+  viewEl.innerHTML = '';
+
+  if (editing?.date === day.date || deletingAppointment?.date === day.date) {
+    const index = editing?.index ?? deletingAppointment.index;
+    viewEl.appendChild(appointmentCard(day, day.appointments[index], index));
+    return;
+  }
+
+  const untimed = day.appointments
+    .map((appointment, index) => ({ appointment, index }))
+    .filter(({ appointment }) => timeToMinutes(appointment.start) == null);
+  if (untimed.length) {
+    const list = document.createElement('div');
+    list.className = 'untimed-list';
+    untimed.forEach(({ appointment, index }) => {
+      list.appendChild(appointmentCard(day, appointment, index));
+    });
+    viewEl.appendChild(list);
+  }
+
+  viewEl.appendChild(renderHourGrid(day));
+  updateNowLine(viewEl);
+  scrollDayView(day, day.appointments);
+}
+
+function shiftSelectedDay(delta) {
+  const next = shiftIsoDate(selectedDate, delta);
+  if (!next) return;
+  if (!currentShowPast && isPastDate(next)) return;
+  selectedDate = next;
+  lastScrolledDate = '';
+  closeEditors();
+  onScheduleChange();
 }
 
 export function initScheduleSection({ onChange } = {}) {
   if (onChange) onScheduleChange = onChange;
   const toggle = document.getElementById('schedule-toggle');
   const panel = document.getElementById('schedule-panel');
-  if (!toggle || !panel) return;
-  if (!toggle.querySelector('.tree-arrow')) toggle.appendChild(createTreeArrow());
-  bindDisclosure(toggle, panel);
+  if (toggle && panel) {
+    if (!toggle.querySelector('.tree-arrow')) toggle.appendChild(createTreeArrow());
+    bindDisclosure(toggle, panel);
+  }
+
+  document.getElementById('day-prev')?.addEventListener('click', () => shiftSelectedDay(-1));
+  document.getElementById('day-next')?.addEventListener('click', () => shiftSelectedDay(1));
+
+  if (!nowTimer) {
+    nowTimer = setInterval(() => updateNowLine(), NOW_TICK_MS);
+  }
 }
 
 export function resetScheduleUi() {
   closeEditors();
+  selectedDate = todayIsoDate();
+  lastScrolledDate = '';
 }

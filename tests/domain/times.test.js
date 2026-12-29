@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatTimeRange, parseTime, parseTimeRange } from '../../src/domain/times.js';
+import { formatTimeRange, parseTime, parseTimeRange, timeToMinutes } from '../../src/domain/times.js';
 
 describe('parseTime', () => {
   it('should pad hours and accept dotted times', () => {
@@ -23,5 +23,12 @@ describe('parseTimeRange', () => {
 describe('formatTimeRange', () => {
   it('should join start and end', () => {
     expect(formatTimeRange('7:20', '8:00')).toBe('07:20–08:00');
+  });
+});
+
+describe('timeToMinutes', () => {
+  it('should convert clock times to minutes from midnight', () => {
+    expect(timeToMinutes('07:20')).toBe(440);
+    expect(timeToMinutes('')).toBeNull();
   });
 });

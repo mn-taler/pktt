@@ -139,8 +139,7 @@ h1 {
 #schedule-panel {
   flex: 1;
   gap: 8px;
-  overflow: auto;
-  padding-bottom: 76px;
+  overflow: hidden;
 }
 
 #review-panel {

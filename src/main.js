@@ -1,17 +1,16 @@
 import { initSession } from './auth/session.js';
 import { resolveShowPastAppointments } from './data/preferences.js';
-import { visibleDays } from './domain/days.js';
 import { getDays, initStore, saveConfirmedDays } from './domain/store.js';
 import { applyAuthView, initSignIn, needsSignIn } from './ui/sign-in.js';
 import { initSettings } from './ui/settings.js';
 import { restoreScheduleInfo, setStatus } from './ui/status.js';
 import { closeComposeSheet, initComposeSection } from './ui/compose.js';
-import { expandScheduleDay, initScheduleSection, renderSchedule } from './ui/schedule.js';
+import { getSelectedScheduleDay, initScheduleSection, renderSchedule, selectScheduleDay } from './ui/schedule.js';
 import { getReviewDays, hideReview, initReviewSection, showReview } from './ui/review.js';
 import { clearUploadPreview, initUploadSection } from './ui/upload.js';
 
 async function boot() {
-  const dayList = document.getElementById('day-list');
+  const dayView = document.getElementById('day-view');
   let appReady = false;
 
   const setReviewing = (reviewing) => {
@@ -21,8 +20,8 @@ async function boot() {
 
   const refreshAll = () => {
     const days = getDays();
-    renderSchedule(dayList, visibleDays(days, { showPast: resolveShowPastAppointments() }));
-    restoreScheduleInfo(days);
+    renderSchedule(dayView, days, { showPast: resolveShowPastAppointments() });
+    restoreScheduleInfo(days, getSelectedScheduleDay());
   };
 
   const startApp = async () => {
@@ -36,7 +35,7 @@ async function boot() {
       initScheduleSection({ onChange: refreshAll });
       initComposeSection({
         onChange: (date) => {
-          expandScheduleDay(date);
+          selectScheduleDay(date);
           refreshAll();
         },
       });

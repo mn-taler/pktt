@@ -77,6 +77,13 @@ export function todayIsoDate(now = new Date()) {
   return toIsoDate(now.getFullYear(), now.getMonth() + 1, now.getDate());
 }
 
+export function shiftIsoDate(isoDate, days) {
+  const iso = parseDate(isoDate);
+  if (!iso || !Number.isInteger(days)) return '';
+  const [year, month, day] = iso.split('-').map(Number);
+  return todayIsoDate(new Date(year, month - 1, day + days));
+}
+
 export function isPastDate(isoDate, today = todayIsoDate()) {
   const iso = parseDate(isoDate);
   return Boolean(iso) && iso < today;
